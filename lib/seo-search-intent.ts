@@ -8,6 +8,7 @@ import {
   getHeadliners,
   joinList
 } from "@/lib/event-seo";
+import { normalizeText } from "@/lib/slugify";
 import type { EventFaqItem, EventRecord } from "@/types/event";
 
 /**
@@ -52,9 +53,12 @@ export function isNewYearsEve(event: Pick<EventRecord, "starts_at">) {
 }
 
 /** "SOLOMUN", o "MASSANO y KEVIN DE VRIES". Es como se busca: por artista, no por el nombre de la fiesta. */
-function getArtistName(event: EventRecord) {
-  const headliners = getHeadliners(event);
-  return headliners.length ? joinList(headliners) : event.title;
+export function getArtistName(event: EventRecord) {
+  // Solo los artistas que el título nombra. En un festival ("ULTRA BUENOS AIRES") el título no
+  // nombra a nadie y se busca por el nombre del evento, no por el primero del lineup.
+  const title = normalizeText(event.title);
+  const named = getHeadliners(event).filter((artist) => title.includes(normalizeText(artist)));
+  return named.length ? joinList(named) : event.title;
 }
 
 /** "SOLOMUN en Mendoza". La ciudad, no el venue: es la palabra de la búsqueda. */
@@ -116,6 +120,32 @@ export function buildSearchIntentAbout(event: EventRecord, { official }: { offic
     : " Acá tenés la fecha, la ubicación y el link oficial de Bombo para comprar tus entradas.";
 
   return `${intro}${when}${close}`;
+}
+
+/**
+ * Las dos preguntas "de búsqueda" que suma el FAQ de cualquier fecha vigente: dónde toca el
+ * artista en la ciudad y, si es la noche del 31, dónde pasar Año Nuevo con él.
+ */
+export function buildSearchQuestions(event: EventRecord, { address }: { address: string }): EventFaqItem[] {
+  const artist = getArtistName(event);
+  const city = getEventCity(event);
+  const venue = event.venue_name?.trim();
+  // "¿Dónde toca ULTRA BUENOS AIRES…?" no es una pregunta: en festivales no se suma.
+  if (!city || !venue || artist === event.title) return [];
+
+  const when = `el ${formatSeoDate(event.starts_at)}, con puertas a las ${formatTime(event.starts_at)}`;
+  const items: EventFaqItem[] = [
+    { question: `¿Dónde toca ${artist} en ${city}?`, answer: `En ${venue}${address ? ` (${address})` : ""}, ${when}.` }
+  ];
+
+  if (isNewYearsEve(event)) {
+    items.push({
+      question: `¿Dónde pasar Año Nuevo con ${artist}?`,
+      answer: `En ${venue}, ${city}: ${event.title} es ${when}. Las entradas se compran desde esta página, con el link oficial de Bombo.`
+    });
+  }
+
+  return items;
 }
 
 /**

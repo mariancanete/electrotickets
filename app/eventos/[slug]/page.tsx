@@ -20,12 +20,15 @@ import { Icon } from "@/components/icons";
 import { SoldOutStamp } from "@/components/sold-out-stamp";
 import { YoutubeFacade } from "@/components/youtube-facade";
 import { getArtistUpcomingEvents } from "@/lib/artists";
+import { venuePath } from "@/lib/venues";
 import {
   buildSearchIntentAbout,
   buildSearchIntentDescription,
   buildSearchIntentFaq,
   buildSearchIntentPlaceLine,
   buildSearchIntentTitle,
+  buildSearchQuestions,
+  getSearchLabel,
   usesSearchIntentSeo
 } from "@/lib/seo-search-intent";
 import { formatDatoRange, formatLongDay, formatTime } from "@/lib/dates";
@@ -440,6 +443,7 @@ export default async function EventDetailPage({ params }: PageProps) {
               <InfoRow
                 icon="pin"
                 title={venueName}
+                href={event.venue_name?.trim() ? venuePath(event.venue_name) : undefined}
                 detail={formatAddress(event)}
                 action={
                   mapUrl ? (
@@ -456,6 +460,22 @@ export default async function EventDetailPage({ params }: PageProps) {
                 }
               />
             </div>
+
+            {/* Todas las fechas del mismo lugar. El texto del link es la búsqueda ("fechas en Mute,
+                Mar del Plata"): así cada detalle le pasa peso a la página del venue y, desde ahí,
+                a las demás fechas del lugar. */}
+            {event.venue_name?.trim() && !finished ? (
+              <div className="gutter flex-none pt-3 lg:px-0">
+                <Link
+                  href={venuePath(event.venue_name)}
+                  className="t150 inline-flex items-center gap-[6px] text-[13px] font-semibold text-white/70 hover:text-white"
+                >
+                  Todas las fechas en {event.venue_name.trim()}
+                  {getEventCityLine(event) ? `, ${getEventCityLine(event)}` : ""}
+                  <Icon name="arrow" size={15} />
+                </Link>
+              </div>
+            ) : null}
 
             {lineup.length ? (
               <section className="gutter flex-none pt-5 lg:px-0 lg:pt-8">
@@ -593,11 +613,14 @@ export default async function EventDetailPage({ params }: PageProps) {
 function InfoRow({
   icon,
   title,
+  href,
   detail,
   action
 }: {
   icon: "cal" | "pin";
   title: string;
+  /** Si viene, el título enlaza (el venue enlaza a su página). */
+  href?: string;
   detail?: string;
   action?: React.ReactNode;
 }) {
@@ -607,7 +630,13 @@ function InfoRow({
         <Icon name={icon} size={19} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14px] font-semibold leading-[1.2]">{title}</span>
+        {href ? (
+          <Link href={href} className="t150 block text-[14px] font-semibold leading-[1.2] underline decoration-white/30 underline-offset-[3px] hover:decoration-white">
+            {title}
+          </Link>
+        ) : (
+          <span className="block text-[14px] font-semibold leading-[1.2]">{title}</span>
+        )}
         {detail ? <span className="mt-1 block text-[12px] leading-[1.2] text-white/55">{detail}</span> : null}
       </span>
       {action}
@@ -744,7 +773,9 @@ function sharedArtistName(event: EventRecord, candidate: EventRecord) {
 /** "SOLOMUN en Mandarine Park, Buenos Aires". */
 function getLabelWithCity(event: EventRecord) {
   const city = getEventCityLine(event);
-  return `${getEventLabel(event)}${city ? `, ${city}` : ""}`;
+  // "ULTRA BUENOS AIRES en Punta Carrasco", no "…, Buenos Aires": el título ya la nombra.
+  const showCity = city && !normalizeText(event.title).includes(normalizeText(city));
+  return `${getEventLabel(event)}${showCity ? `, ${city}` : ""}`;
 }
 
 /** El año, salvo que el título ya lo diga ("Afterlife 2026"). */
@@ -778,8 +809,21 @@ function buildSeoTitle(event: EventRecord, finished: boolean, nextDate: EventRec
 
   if (usesSearchIntentSeo(event)) return buildSearchIntentTitle(event);
 
-  return `${base}${getTitleYear(event)} | Entradas`;
+  // Google corta (y suele reescribir) los títulos de más de ~60 caracteres: con el de Solomun
+  // NYE mostró "SOLOMUN NYEen Teatro Griego…". Se usa el primero que entra: sin "| Entradas"
+  // antes que sin año, porque la descripción ya arranca con "Entradas para…" y las búsquedas
+  // con año ("massano mute 2027") posicionan mejor.
+  const year = getTitleYear(event);
+  const candidates = [
+    `${base}${year} | Entradas`,
+    `${base}${year}`,
+    `${base} | Entradas`,
+    `${getSearchLabel(event)}${year} | Entradas`
+  ];
+  return candidates.find((title) => title.length <= TITLE_MAX) ?? candidates[candidates.length - 1];
 }
+
+const TITLE_MAX = 60;
 
 function buildSeoDescription(event: EventRecord, finished: boolean, nextDate: EventRecord | null = null) {
   const label = getEventLabel(event);
@@ -793,11 +837,10 @@ function buildSeoDescription(event: EventRecord, finished: boolean, nextDate: Ev
     return `${label} (${where}) fue el ${formatSeoDate(event.starts_at)}. Mirá las próximas fechas de electrónica y recibí avisos por WhatsApp desde ElectroTickets.`;
   }
 
-  if (usesSearchIntentSeo(event)) return buildSearchIntentDescription(event);
-
-  // "Argentina" y la ciudad van en la descripción: Google las resalta cuando coinciden con
-  // la búsqueda, y son las dos palabras que más se repiten en las consultas.
-  return `Entradas para ${label} (${where}), el ${formatSeoDate(event.starts_at)} a las ${formatTime(event.starts_at)}. Link oficial de Bombo, lineup, ubicación y consulta por mesas VIP en ElectroTickets.`;
+  // Todas las fechas vigentes: corta (la anterior pasaba los 180 caracteres y Google la
+  // cortaba), arranca con la búsqueda y cierra con lo que Bombo no ofrece: mesas VIP por
+  // WhatsApp. Con el experimento de Solomun NYE el CTR pasó de 0,6 % a 2,2 %.
+  return buildSearchIntentDescription(event);
 }
 
 function buildAboutEvent(event: EventRecord, nextDate: EventRecord | null, finished: boolean) {
@@ -894,11 +937,16 @@ function buildEventFaq(
     return buildSearchIntentFaq(event, { buyAnswer, address, artistItems });
   }
 
+  // Preguntas escritas como se busca: "¿Dónde toca CAMELPHAT en Mar del Plata?" ("camelphat
+  // mar del plata") y, en la noche del 31, "¿Dónde pasar Año Nuevo con MISS MONIQUE?".
+  const searchItems: EventFaqItem[] = finished ? [] : buildSearchQuestions(event, { address });
+
   return [
     {
       question: `¿Dónde comprar entradas para ${label}?`,
       answer: buyAnswer
     },
+    ...searchItems,
     ...artistItems,
     {
       question: `¿Cuándo es ${label}?`,

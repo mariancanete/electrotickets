@@ -693,6 +693,23 @@ Comparativa de las fechas de Mute (28 días al 9/12, consulta "[artista] mute"):
 1,5 (CTR 27 %) · Franky Rizardo 2,2 · Miss Monique 2,9 · Argy 3,4 · Massano 4,7 · Solomun
 6,2 (CTR 0,7 %).
 
+### Diciembre 2026: todas las fechas, con foco en Mute
+
+- **Página de venue `/venues/[slug]`** (`lib/venues.ts`): título `Mute Mar del Plata 2027:
+  fechas y entradas`, lista de fechas vigentes (placement `venue_card`), anteriores y FAQ
+  ("¿Qué fechas hay en Mute en enero 2027?"). Sale de `venue_name`, sin tabla nueva. Cada
+  detalle enlaza a ella desde el nombre del venue y desde "Todas las fechas en Mute, Mar del
+  Plata". Objetivo: búsquedas del lugar sin artista y repartir entre las fechas de Mute la
+  autoridad que hoy concentra CamelPhat.
+- **Títulos de 60 caracteres como máximo** en todas las fechas vigentes: si no entra, se saca
+  "| Entradas", después el año. Los que ya entraban (CamelPhat, Miss Monique…) no cambian.
+  Si el título del evento ya nombra la ciudad ("ULTRA BUENOS AIRES"), no se repite.
+- **Descripción corta para todas las vigentes** (la del experimento): arranca con la búsqueda
+  y cierra con "mesas VIP por WhatsApp". La anterior pasaba los 180 caracteres.
+- **FAQ:** "¿Dónde toca X en {ciudad}?" en todas, y "¿Dónde pasar Año Nuevo con X?" en las
+  noches del 31 (Miss Monique en Mute). En festivales (el título no nombra a ningún artista) no
+  se suman.
+
 ### Descartado a propósito de la referencia visual
 
 Banderas de país (el sitio es solo Argentina), fila de estadísticas (requeriría inventar

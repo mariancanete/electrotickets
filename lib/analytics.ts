@@ -39,7 +39,9 @@ export type CtaPlacement =
   // Sección "Fechas destacadas" de la home: las `featured` que quedan fuera del finde.
   | "home_destacadas"
   // Cards de `/artistas/[slug]`. Abren el detalle, como `listado_card`.
-  | "artista_card";
+  | "artista_card"
+  // Cards de `/venues/[slug]`. Abren el detalle, como `listado_card`.
+  | "venue_card";
 
 /**
  * Los seis placements nuevos se dividen en dos familias, y la diferencia importa para leer
@@ -60,7 +62,8 @@ export const CARD_PLACEMENTS = [
   "vacio_proxima",
   "mis_entradas_card",
   "home_destacadas",
-  "artista_card"
+  "artista_card",
+  "venue_card"
 ] as const;
 
 /** De dónde salió una consulta de WhatsApp. Se manda como `wa_source` a GA4. */
@@ -80,6 +83,8 @@ export type WhatsappSource =
   | "empty_results"
   // Grupo de WhatsApp en `/artistas/[slug]` cuando el artista no tiene fechas vigentes.
   | "artist_page"
+  // Grupo de WhatsApp en `/venues/[slug]` cuando el venue no tiene fechas vigentes.
+  | "venue_page"
   | "past_event";
 
 export function buildGoUrl(slug: string, placement: CtaPlacement) {

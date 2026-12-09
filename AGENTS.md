@@ -30,6 +30,7 @@ Priorities:
 - `/eventos`
 - `/eventos/[slug]`
 - `/artistas/[slug]`
+- `/venues/[slug]`
 - `/destacados`
 - `/quienes-somos`
 - `/contacto`
@@ -90,6 +91,11 @@ The admin route must not be visible in public navigation.
   "CABA" is shown as "Buenos Aires" (that is how people search).
 - Every lineup artist links to `/artistas/[slug]`: the artist URL never expires, so ranking
   accumulates from one date to the next. It targets "[artista] argentina" / "[artista] entradas".
+- Every event page links to `/venues/[slug]` (venue name + "Todas las fechas en {venue}, {city}").
+  It targets "mute mar del plata 2027" / "fechas mute 2027" and passes authority between all
+  dates of the same venue.
+- Event titles stay under 60 characters (Google rewrites longer ones). Meta descriptions start
+  with the search ("Entradas para X en Venue, Ciudad") and end with "mesas VIP por WhatsApp".
 - `/go/[slug]` answers with `X-Robots-Tag: noindex` and does not record clicks from bots.
 - **Never 404 a past event.** Its URL keeps ranking and backlinks; render the "finalizado"
   state with alternatives instead.
