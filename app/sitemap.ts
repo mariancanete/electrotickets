@@ -1,15 +1,17 @@
 import type { MetadataRoute } from "next";
 import { getUpcomingArtists } from "@/lib/artists";
+import { getUpcomingVenues } from "@/lib/venues";
 import { getRecentPastPublishedEvents, getUpcomingPublishedEvents } from "@/lib/events";
 import { siteConfig } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [upcomingEvents, pastEvents, artists] = await Promise.all([
+  const [upcomingEvents, pastEvents, artists, venues] = await Promise.all([
     getUpcomingPublishedEvents(),
     getRecentPastPublishedEvents(),
-    getUpcomingArtists()
+    getUpcomingArtists(),
+    getUpcomingVenues()
   ]);
 
   const baseRoutes: MetadataRoute.Sitemap = [
@@ -40,6 +42,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...artists.map((artist) => ({
       url: `${siteConfig.url}/artistas/${artist.slug}`,
       lastModified: new Date(artist.lastModified),
+      changeFrequency: "weekly" as const,
+      priority: 0.85
+    })),
+    // Venues con fechas vigentes: "mute mar del plata 2027", "fechas mute 2027".
+    ...venues.map((venue) => ({
+      url: `${siteConfig.url}/venues/${venue.slug}`,
+      lastModified: new Date(venue.lastModified),
       changeFrequency: "weekly" as const,
       priority: 0.85
     })),

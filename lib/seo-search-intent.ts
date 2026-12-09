@@ -8,6 +8,7 @@ import {
   getHeadliners,
   joinList
 } from "@/lib/event-seo";
+import { normalizeText } from "@/lib/slugify";
 import type { EventFaqItem, EventRecord } from "@/types/event";
 
 /**
@@ -27,7 +28,13 @@ import type { EventFaqItem, EventRecord } from "@/types/event";
  * Arranca con una sola fecha, la de peor rendimiento. Si en 2–3 semanas mejora en Search
  * Console, se suman los demás slugs a esta lista; las reglas ya son genéricas.
  */
-const EXPERIMENT_SLUGS = new Set(["solomun-nye-2026-12-31"]);
+const EXPERIMENT_SLUGS = new Set([
+  "solomun-nye-2026-12-31",
+  // Diciembre 2026: la de peor CTR del sitio (1,1 % en 1.491 impresiones, posición 5,8). Hoy se
+  // busca más "solomun mar del plata" (~850 impresiones) que "solomun mute" (~520), así que
+  // la ciudad va adelante y el venue se queda en el título, el h1 y la descripción.
+  "solomun-2027-01-02"
+]);
 
 /** Google corta el título visible alrededor de los 60 caracteres. */
 const TITLE_MAX = 60;
@@ -46,9 +53,12 @@ export function isNewYearsEve(event: Pick<EventRecord, "starts_at">) {
 }
 
 /** "SOLOMUN", o "MASSANO y KEVIN DE VRIES". Es como se busca: por artista, no por el nombre de la fiesta. */
-function getArtistName(event: EventRecord) {
-  const headliners = getHeadliners(event);
-  return headliners.length ? joinList(headliners) : event.title;
+export function getArtistName(event: EventRecord) {
+  // Solo los artistas que el título nombra. En un festival ("ULTRA BUENOS AIRES") el título no
+  // nombra a nadie y se busca por el nombre del evento, no por el primero del lineup.
+  const title = normalizeText(event.title);
+  const named = getHeadliners(event).filter((artist) => title.includes(normalizeText(artist)));
+  return named.length ? joinList(named) : event.title;
 }
 
 /** "SOLOMUN en Mendoza". La ciudad, no el venue: es la palabra de la búsqueda. */
@@ -75,6 +85,14 @@ export function buildSearchIntentTitle(event: EventRecord) {
  */
 export function buildSearchIntentDescription(event: EventRecord) {
   const venue = event.venue_name?.trim();
+
+  // Fuera de Año Nuevo el venue sí se busca ("solomun mute"): va pegado al artista, y la
+  // credencial RRPP + mesas VIP es lo que Bombo, con el precio, no puede ofrecer en su resultado.
+  if (!isNewYearsEve(event)) {
+    const city = getEventCity(event);
+    return `Entradas para ${getArtistName(event)} en ${venue || city}${venue && city ? `, ${city}` : ""}: ${formatSeoDate(event.starts_at)} a las ${formatTime(event.starts_at)}. Link oficial de Bombo y mesas VIP por WhatsApp.`;
+  }
+
   const occasion = isNewYearsEve(event) ? `: Año Nuevo ${getEventYear(event.starts_at)}` : "";
   const when = formatSeoDate(event.starts_at).replace(/ de \d{4}$/, "");
 
@@ -85,6 +103,9 @@ export function buildSearchIntentDescription(event: EventRecord) {
 export function buildSearchIntentPlaceLine(event: EventRecord) {
   const city = getEventCity(event) || getEventPrimaryPlace(event);
   if (!city) return [];
+  const venue = event.venue_name?.trim();
+  // Fuera de Año Nuevo, el h1 de siempre: "en Mute, Mar del Plata".
+  if (!isNewYearsEve(event) && venue && venue !== city) return [`en ${venue}`, city];
   return [`${isNewYearsEve(event) ? "Año Nuevo " : ""}en ${city}`];
 }
 
@@ -99,6 +120,32 @@ export function buildSearchIntentAbout(event: EventRecord, { official }: { offic
     : " Acá tenés la fecha, la ubicación y el link oficial de Bombo para comprar tus entradas.";
 
   return `${intro}${when}${close}`;
+}
+
+/**
+ * Las dos preguntas "de búsqueda" que suma el FAQ de cualquier fecha vigente: dónde toca el
+ * artista en la ciudad y, si es la noche del 31, dónde pasar Año Nuevo con él.
+ */
+export function buildSearchQuestions(event: EventRecord, { address }: { address: string }): EventFaqItem[] {
+  const artist = getArtistName(event);
+  const city = getEventCity(event);
+  const venue = event.venue_name?.trim();
+  // "¿Dónde toca ULTRA BUENOS AIRES…?" no es una pregunta: en festivales no se suma.
+  if (!city || !venue || artist === event.title) return [];
+
+  const when = `el ${formatSeoDate(event.starts_at)}, con puertas a las ${formatTime(event.starts_at)}`;
+  const items: EventFaqItem[] = [
+    { question: `¿Dónde toca ${artist} en ${city}?`, answer: `En ${venue}${address ? ` (${address})` : ""}, ${when}.` }
+  ];
+
+  if (isNewYearsEve(event)) {
+    items.push({
+      question: `¿Dónde pasar Año Nuevo con ${artist}?`,
+      answer: `En ${venue}, ${city}: ${event.title} es ${when}. Las entradas se compran desde esta página, con el link oficial de Bombo.`
+    });
+  }
+
+  return items;
 }
 
 /**
