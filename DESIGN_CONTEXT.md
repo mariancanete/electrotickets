@@ -670,6 +670,29 @@ caracteres, Google lo descartó y usó el h1, que no tenía espacio entre el tí
   ("solomun mute", 233 impresiones), así que en lugar de sacar el venue conviene que entre al
   final del título. `buildSearchIntentTitle` ya lo agrega si hay lugar.
 
+### Diciembre 2026: el experimento "por búsqueda real" se extiende a Solomun en Mute
+
+**Resultado de Mendoza** (Search Console, 28 días al 9/12 contra octubre): "solomun mendoza"
+pasó de posición 8,0 y CTR 0,6 % a 7,7 y **2,2 %**; "solomun mendoza año nuevo" de 11 a 80
+impresiones. Clics casi ×4 con la posición casi igual: el título nuevo convierte mejor la
+misma aparición. Puede haber efecto de temporada (la fecha se acerca).
+
+**Solomun en Mute** era la peor del sitio: 1.491 impresiones, CTR 1,1 %, posición 5,8. Hoy
+se busca más "solomun mar del plata" (~850 impresiones) que "solomun mute" (~520). Delante
+quedan las fuentes oficiales (Bombo, Instagram y web de Mute) y Resident Advisor y
+Ticketsound; Google ya cita a electrotickets en su resumen de IA.
+
+- Se suma `solomun-2027-01-02` a `EXPERIMENT_SLUGS`: título
+  `SOLOMUN en Mar del Plata 2027 | Entradas · Mute`, FAQ con "en Mar del Plata".
+- **Fuera de Año Nuevo el venue no se saca:** el h1 sigue "en Mute, Mar del Plata" y la
+  descripción arranca "Entradas para SOLOMUN en Mute, Mar del Plata". Solo Mendoza lo saca,
+  porque nadie buscaba "Teatro Griego".
+- Verificado: el HTML de Mendoza queda idéntico.
+
+Comparativa de las fechas de Mute (28 días al 9/12, consulta "[artista] mute"): CamelPhat
+1,5 (CTR 27 %) · Franky Rizardo 2,2 · Miss Monique 2,9 · Argy 3,4 · Massano 4,7 · Solomun
+6,2 (CTR 0,7 %).
+
 ### Descartado a propósito de la referencia visual
 
 Banderas de país (el sitio es solo Argentina), fila de estadísticas (requeriría inventar
