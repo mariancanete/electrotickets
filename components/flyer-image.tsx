@@ -83,6 +83,10 @@ const MIN_RATIO = 0.5;
  * y ese margen se rellena con el mismo flyer difuminado: misma URL y mismo `sizes`, así que
  * no es una segunda descarga.
  *
+ * `fixedRatio` fija el recuadro en todos los anchos, sin importar la proporción del flyer. Lo usa
+ * la card de grilla: con un recuadro a la medida de cada flyer, una fila con un cuadrado, un
+ * 4:5 y una story quedaba con tres alturas distintas y huecos sobre los botones.
+ *
  * `imageClassName` envuelve las imágenes (para el zoom de hover de la card de grilla) sin
  * mover los `children`, que se dibujan encima: sellos, chips, controles.
  */
@@ -93,6 +97,7 @@ export function FlyerFrame({
   ratio,
   maxRatio = 4 / 3,
   maxRatioDesktop,
+  fixedRatio,
   priority = false,
   className = "",
   imageClassName = "",
@@ -104,6 +109,7 @@ export function FlyerFrame({
   ratio?: number | null;
   maxRatio?: number;
   maxRatioDesktop?: number;
+  fixedRatio?: number;
   priority?: boolean;
   className?: string;
   imageClassName?: string;
@@ -111,8 +117,8 @@ export function FlyerFrame({
 }) {
   const natural = ratio && ratio > 0 ? ratio : null;
   const fit = (cap: number) => Math.min(Math.max(natural ?? DEFAULT_RATIO, MIN_RATIO), cap);
-  const mobile = fit(maxRatio);
-  const desktop = fit(maxRatioDesktop ?? maxRatio);
+  const mobile = fixedRatio ?? fit(maxRatio);
+  const desktop = fixedRatio ?? fit(maxRatioDesktop ?? maxRatio);
   const needsBackdrop =
     natural === null || Math.abs(natural - mobile) > 0.01 || Math.abs(natural - desktop) > 0.01;
 

@@ -82,9 +82,16 @@ export function AgendaScreen({
         showAlerts={hasWeekend}
         showCredential={hasWeekend}
         // En desktop el selector viaja adentro del campo ultramar, a la derecha del titular.
-        // Se renderiza también cuando el finde está vacío: los tiles en "—" son parte del
-        // mensaje, dicen qué días se miraron.
-        aside={<DaySelector days={days} activeKey={activeKey} onSelect={setActiveKey} variant="desktop" />}
+        // Con el finde vacío, en su lugar va el aviso con las alertas: tres tiles en "—" al
+        // costado del titular no decían nada, y el aviso abajo partía el primer pantallazo en
+        // tres bloques sueltos.
+        aside={
+          hasWeekend ? (
+            <DaySelector days={days} activeKey={activeKey} onSelect={setActiveKey} variant="desktop" />
+          ) : (
+            <EmptyWeekendPanel range={emptyRange} alertsHref={alertsHref} />
+          )
+        }
       />
 
       {hasWeekend ? (
@@ -107,12 +114,8 @@ export function AgendaScreen({
                 </Link>
               </div>
 
-              <div className="gutter hidden flex-none items-center gap-[14px] pt-[38px] lg:flex">
-                <h2 className="dato-seccion !text-[11.5px]">También este finde</h2>
-                <span className="h-px flex-1 bg-white/10" />
-                <Link href="/eventos" className="t150 text-[12px] font-semibold text-white/50 hover:text-white">
-                  Ver toda la agenda
-                </Link>
+              <div className="gutter hidden flex-none pt-14 lg:block">
+                <DesktopSectionHead title="También este finde" count={rest.length} href="/eventos" linkLabel="Ver toda la agenda" />
               </div>
 
               <div className="gutter flex flex-col gap-[11px] pt-3 lg:hidden">
@@ -121,8 +124,8 @@ export function AgendaScreen({
                 ))}
               </div>
 
-              <div className="grilla-cards gutter hidden pb-[46px] pt-5">
-                {rest.map((event) => (
+              <div className="grilla-cards gutter hidden pt-6">
+                {soldOutLast(rest).map((event) => (
                   <GridCard key={event.id} event={event} placement="listado_card" />
                 ))}
               </div>
@@ -427,9 +430,12 @@ function EmptyWeekend({
   alertsHref: string;
 }) {
   return (
-    <div className="col-vacio gutter flex flex-1 flex-col gap-[14px] pt-4 lg:pb-[46px] lg:pt-9">
-      <div className="contents lg:flex lg:flex-col lg:gap-[26px]">
-        <div className="flex flex-none flex-col items-center gap-[11px] rounded-block border border-dashed border-white/20 p-5 text-center lg:gap-[14px] lg:p-9">
+    // En desktop el aviso y las alertas ya están en el hero (`EmptyWeekendPanel`): acá quedan
+    // solo las fechas, a todo el ancho. Antes iban en una columna de 920px con el bloque de
+    // alertas al costado, y debajo de él quedaban casi 5.000px de columna vacía.
+    <div className="gutter flex flex-1 flex-col gap-[14px] pt-4 lg:gap-0 lg:pt-0">
+      <div className="contents">
+        <div className="flex flex-none flex-col items-center gap-[11px] rounded-block border border-dashed border-white/20 p-5 text-center lg:hidden">
           <span className="flex items-center gap-2 text-white/45">
             <Icon name="cal" size={16} />
             <span className="font-mono text-[11px] font-bold uppercase leading-none tracking-[0.16em] lg:text-[12px]">
@@ -446,7 +452,10 @@ function EmptyWeekend({
 
         {nextEvents.length ? (
           <>
-            <p className="dato-seccion flex-none lg:!text-[11.5px]">Lo próximo confirmado</p>
+            <p className="dato-seccion flex-none lg:hidden">Lo próximo confirmado</p>
+            <div className="hidden flex-none pt-14 lg:block">
+              <DesktopSectionHead title="Lo próximo confirmado" count={nextEvents.length} href="/eventos" linkLabel="Ver toda la agenda" />
+            </div>
             <div className="flex-none">
               <div className="flex flex-col gap-3 lg:hidden">
                 {nextEvents.map((event) => (
@@ -459,10 +468,11 @@ function EmptyWeekend({
                   />
                 ))}
               </div>
-              {/* En desktop las próximas fechas usan la card de grilla, en una grilla de 2 que
-                  deja respirar la columna aunque haya una sola. */}
-              <div className="hidden lg:grid lg:grid-cols-2 lg:gap-6">
-                {nextEvents.map((event) => (
+              {/* En desktop, una sola fila a todo el ancho (5 columnas a 1440). Las agotadas van
+                  al final, como en el carrusel de mobile: el primer lugar es para lo que se
+                  puede comprar. */}
+              <div className="grilla-proximas hidden pt-6">
+                {soldOutLast(nextEvents).map((event) => (
                   <GridCard key={event.id} event={event} placement="vacio_proxima" />
                 ))}
               </div>
@@ -473,7 +483,7 @@ function EmptyWeekend({
         {featured}
       </div>
 
-      <div className="trama flex flex-none flex-col gap-3 rounded-block p-4 lg:p-6">
+      <div className="trama flex flex-none flex-col gap-3 rounded-block p-4 lg:hidden">
         <div className="flex items-start gap-[11px]">
           <span className="grid h-[38px] w-[38px] flex-none place-items-center rounded-[11px] bg-ink/35 text-white">
             <Icon name="bell" size={20} />
@@ -530,19 +540,28 @@ function FeaturedSection({
   return (
     <section
       aria-labelledby="destacadas-titulo"
-      className={embedded ? "flex flex-none flex-col" : "gutter flex flex-none flex-col pt-6 lg:pb-[46px]"}
+      className={embedded ? "flex flex-none flex-col lg:pt-14" : "gutter flex flex-none flex-col pt-6 lg:pt-14"}
     >
-      <div className="flex items-center gap-[14px]">
-        <h2 id="destacadas-titulo" className="dato-seccion lg:!text-[11.5px]">
+      <div className="flex items-center gap-[14px] lg:hidden">
+        <h2 id="destacadas-titulo" className="dato-seccion">
           Fechas destacadas
         </h2>
         <span className="h-px flex-1 bg-white/10" />
         {hasMore ? (
           // Blanco y no chartreuse: lleva a un listado, no a comprar.
-          <Link href="/destacados" className="font-mono text-[11px] font-bold uppercase text-white/70 lg:text-[12px]">
+          <Link href="/destacados" className="font-mono text-[11px] font-bold uppercase text-white/70">
             Ver todas
           </Link>
         ) : null}
+      </div>
+
+      <div className="hidden lg:block">
+        <DesktopSectionHead
+          title="Fechas destacadas"
+          count={events.length}
+          href={hasMore ? "/destacados" : undefined}
+          linkLabel="Ver todas las destacadas"
+        />
       </div>
 
       <div className="mt-3 flex flex-col gap-3 lg:hidden">
@@ -551,10 +570,8 @@ function FeaturedSection({
         ))}
       </div>
 
-      {/* En el estado vacío la sección vive en la columna izquierda, que es angosta para la
-          grilla de 3–4: ahí va en 2, igual que las próximas fechas. */}
-      <div className={embedded ? "mt-5 hidden lg:grid lg:grid-cols-2 lg:gap-6" : "grilla-cards mt-5 hidden"}>
-        {events.map((event) => (
+      <div className="grilla-cards hidden pt-6">
+        {soldOutLast(events).map((event) => (
           <GridCard key={event.id} event={event} placement="home_destacadas" />
         ))}
       </div>
@@ -570,4 +587,80 @@ function dayName(weekday: string) {
     DOM: "Domingo"
   };
   return names[weekday] ?? weekday;
+}
+
+/**
+ * Aviso del finde vacío, dentro del hero de desktop (a la derecha del titular).
+ *
+ * Junta lo que antes eran dos bloques separados debajo del hero —el punteado "Todavía no hay
+ * fechas" y la tarjeta ultramar de alertas—, así que el primer pantallazo cuenta una sola
+ * cosa. El botón va en blanco y no en chartreuse: activar alertas no es comprar.
+ */
+function EmptyWeekendPanel({ range, alertsHref }: { range: string; alertsHref: string }) {
+  return (
+    <div className="w-[440px] rounded-block bg-ink p-7 xl:w-[480px]">
+      <p className="flex items-center gap-2 font-mono text-[12px] font-medium uppercase leading-none text-white/[0.46]">
+        <Icon name="cal" size={14} />
+        {range}
+      </p>
+      <h2 className="mt-3 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em]">
+        Todavía no hay fechas confirmadas para este finde
+      </h2>
+      <p className="mt-3 text-[15px] leading-[1.55] text-white/[0.66]">
+        Publicamos los jueves. Activá las alertas y te avisamos por WhatsApp apenas entra una fecha, una
+        preventa o las últimas entradas.
+      </p>
+      <a
+        href={alertsHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => track("click_whatsapp_group", { wa_source: "home_alerts" })}
+        className="t150 mt-6 flex h-12 items-center justify-center gap-2 rounded-full bg-white text-ink hover:bg-white/90"
+      >
+        <Icon name="bell" size={16} />
+        <span className="text-[15px] font-semibold leading-none">Activar alertas por WhatsApp</span>
+      </a>
+    </div>
+  );
+}
+
+/**
+ * Encabezado de sección de desktop: título en sentence case, cantidad en mono y el link al
+ * listado. Reemplaza a las etiquetas mono en mayúsculas espaciadas, que en mobile siguen.
+ */
+function DesktopSectionHead({
+  title,
+  count,
+  href,
+  linkLabel
+}: {
+  title: string;
+  count: number;
+  href?: string;
+  linkLabel: string;
+}) {
+  return (
+    <div className="flex items-baseline gap-3">
+      <h2 className="text-[24px] font-semibold leading-none tracking-[-0.02em]">{title}</h2>
+      <span className="font-mono text-[12px] leading-none tabular-nums text-white/[0.46]">
+        {count === 1 ? "1 fecha" : `${count} fechas`}
+      </span>
+      <span className="h-px flex-1 self-center bg-white/[0.08]" />
+      {href ? (
+        // Blanco y no chartreuse: lleva a un listado, no a comprar.
+        <Link
+          href={href}
+          className="t150 flex items-center gap-[6px] text-[14px] font-medium leading-none text-white/[0.66] hover:text-white"
+        >
+          {linkLabel}
+          <Icon name="arrow" size={14} />
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
+/** Mismo orden, con las agotadas al final. Solo lo usan las grillas de desktop. */
+function soldOutLast(events: EventRecord[]) {
+  return [...events.filter((event) => !event.sold_out), ...events.filter((event) => event.sold_out)];
 }

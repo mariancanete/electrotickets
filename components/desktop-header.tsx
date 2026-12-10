@@ -6,7 +6,13 @@ import { Wordmark } from "@/components/app-header";
 import { Icon } from "@/components/icons";
 
 const destinos = [
-  { href: "/", label: "Agenda", match: (p: string) => p === "/" || p.startsWith("/eventos") },
+  // `/index` es como llega la home cuando se prerenderiza: sin contemplarlo, Agenda quedaba
+  // apagada justo en la página más visitada.
+  {
+    href: "/",
+    label: "Agenda",
+    match: (p: string) => p === "/" || p === "/index" || p.startsWith("/eventos")
+  },
   { href: "/buscar", label: "Buscar", match: (p: string) => p.startsWith("/buscar") },
   { href: "/mis-entradas", label: "Mis entradas", match: (p: string) => p.startsWith("/mis-entradas") },
   { href: "/preguntas-frecuentes", label: "Ayuda", match: (p: string) => p.startsWith("/preguntas-frecuentes") }
@@ -38,7 +44,7 @@ export function DesktopHeader() {
   // chartreuse igual que los demás: el header es cromo de la app, no contenido de la pantalla.
   return (
     <header className="sticky top-0 z-50 hidden h-[76px] flex-none items-center justify-between gap-7 border-b border-white/10 bg-ink lg:flex gutter-lg">
-      <Link href="/" aria-label="ElectroTickets, ir a la agenda">
+      <Link href="/" aria-label="ElectroTickets, ir a la agenda" className="w-[240px]">
         <Wordmark size="md" />
       </Link>
 
@@ -62,23 +68,18 @@ export function DesktopHeader() {
         })}
       </nav>
 
-      <div className="flex items-center gap-3">
+      {/* Sin campana: llevaba a Preguntas frecuentes, lo mismo que "Ayuda" dos lugares antes.
+          El ancho fijo es el del logo, para que la navegación quede centrada de verdad. */}
+      <div className="flex w-[240px] items-center justify-end">
         {enBuscar ? null : (
           <Link
             href="/buscar"
-            className="btn-out t150 flex h-[42px] min-w-[210px] items-center gap-[10px] rounded-full border border-white/[0.18] bg-black/30 px-4"
+            className="btn-out t150 flex h-[42px] w-[240px] items-center gap-[10px] rounded-full border border-white/[0.18] bg-black/30 px-4"
           >
             <Icon name="search" size={17} className="text-white/[0.48]" />
             <span className="text-[13.5px] leading-none text-white/[0.42]">Buscar artista o club</span>
           </Link>
         )}
-        <Link
-          href="/preguntas-frecuentes"
-          aria-label="Ayuda y alertas"
-          className="btn-out t150 grid h-[42px] w-[42px] flex-none place-items-center rounded-full border border-white/[0.18] text-white"
-        >
-          <Icon name="bell" size={18} />
-        </Link>
       </div>
     </header>
   );

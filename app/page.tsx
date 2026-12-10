@@ -8,6 +8,7 @@ import { absoluteUrl, siteConfig } from "@/lib/site";
 import { buildAlertsWhatsappMessage, whatsappUrlOrGroup } from "@/lib/whatsapp";
 import { getWeekendDays, groupByDay } from "@/lib/weekend";
 import type { EventRecord } from "@/types/event";
+import { DesktopFooter } from "@/components/desktop-footer";
 import { DesktopHeader } from "@/components/desktop-header";
 
 // Una hora; los cambios del panel se publican al instante (ver `revalidatePublicPages`).
@@ -102,6 +103,7 @@ export default async function HomePage() {
           hasMoreFeatured={allFeatured.length > featuredEvents.length}
           alertsHref={alertsHref}
         />
+        <DesktopFooter />
         </div>
       </main>
       <BottomNav />
