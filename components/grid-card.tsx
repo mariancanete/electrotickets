@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Chip, UrgencyChip } from "@/components/chips";
 import { CardCta, SoldOutWhatsappCta } from "@/components/cta";
 import { FlyerFrame } from "@/components/flyer-image";
 import { Icon } from "@/components/icons";
@@ -9,15 +8,17 @@ import { getDateRail } from "@/lib/dates";
 import type { EventRecord } from "@/types/event";
 
 /**
- * Card de grilla — la card de fecha de la §5 **reflowada**, no un componente nuevo.
+ * Card de grilla — la card de fecha de escritorio. Debajo de 1024 no se renderiza nunca: ahí
+ * va la card horizontal de mobile, que no cambia con esta.
  *
- * Es la misma jerarquía y son los mismos tokens que la card horizontal de mobile: lo único
- * que cambia es que el flyer pasa de miniatura de 62×78 a bloque 4:5 arriba, y el riel de
- * fecha se convierte en un chip ultramar con la misma trama de 7px, apoyado sobre el flyer.
- * El cuerpo conserva título, venue con pin, lineup, chips y el CTA compacto cerrando la card.
+ * El flyer es el único color de la card, así que va limpio: en un recuadro cuadrado fijo
+ * (todas las cards de una fila miden lo mismo) y sin nada encima salvo el sello de agotado.
+ * Antes llevaba encima un chip ultramar con la fecha y otro coral de urgencia: trece parches
+ * azules tapando la gráfica, con la hora a 8,6px. Ahora la fecha abre el cuerpo en mono, con
+ * mes, y "Últimas entradas" va pegado al botón, que es donde se decide.
  *
- * **Ninguna card queda sin acción**: la agotada muestra el CTA deshabilitado en lugar de
- * perderlo, igual que en mobile.
+ * **Ninguna card queda sin acción**: la agotada muestra "Avisame por WhatsApp" en lugar del
+ * CTA de compra, igual que en mobile.
  *
  * Toda la card lleva al detalle, sin anidar un link dentro de otro: el título estira su área
  * de clic sobre la card entera con un pseudo-elemento, y el CTA compacto se apoya por encima
@@ -34,78 +35,77 @@ export function GridCard({
 }) {
   const rail = getDateRail(event.starts_at);
   const soldOut = Boolean(event.sold_out);
-  const lineup = event.lineup?.filter(Boolean) ?? [];
+  const lastTickets = Boolean(event.last_tickets) && !soldOut;
   const venue = [event.venue_name, event.city].filter(Boolean).join(" · ");
+
+  // El lineup repetía el título ("SOLOMUN" debajo de "SOLOMUN"): solo se listan los que
+  // acompañan al headliner.
+  const title = event.title.toLocaleLowerCase("es");
+  const support = (event.lineup?.filter(Boolean) ?? []).filter(
+    (artist) => !title.includes(artist.trim().toLocaleLowerCase("es"))
+  );
 
   return (
     <article
       // Sin opacidad general en agotada: el sello y el botón de WhatsApp tienen que leerse.
-      className="card-hov t150 relative flex flex-col overflow-hidden rounded-card border border-white/10 bg-surface"
+      className="card-hov t150 relative flex flex-col overflow-hidden rounded-card border border-white/[0.08] bg-surface"
     >
-      {/* Recuadro a la medida del flyer, con tope 3:4: los 4:5, 3:4 y cuadrados se ven enteros
-          y llenan el recuadro; solo una story queda con el flyer difuminado a los costados.
-          El zoom de hover va en el envoltorio de la imagen, no en el recuadro: los chips quedan
-          quietos. Debajo de 1024 la card está oculta: el `1px` final de `sizes` hace que el
-          navegador pida la variante mínima (~1 KB) en vez de un flyer de 1200px invisible. */}
+      {/* Recuadro cuadrado en todos los flyers: la mayoría llega 1:1, y los 4:5 o las stories
+          se ven enteros con el mismo flyer difuminado a los costados. El zoom de hover va en
+          el envoltorio de la imagen, no en el recuadro. Debajo de 1024 la card está oculta: el
+          `1px` final de `sizes` hace que el navegador pida la variante mínima (~1 KB) en vez
+          de un flyer de 1200px invisible. */}
       <FlyerFrame
         src={event.flyer_url}
         alt={`Flyer de ${event.title}`}
         sizes="(min-width:1440px) 320px, (min-width:1024px) 380px, 1px"
         ratio={event.flyer_ratio}
-        maxRatio={4 / 3}
+        fixedRatio={1}
         priority={priority}
-        imageClassName="card-flyer t150"
+        // Agotada en gris: sigue visible, pero el color queda para lo que se puede comprar.
+        imageClassName={`card-flyer t150 ${soldOut ? "grayscale" : ""}`}
       >
         {soldOut ? <SoldOutStamp /> : null}
-
-        {/* El riel de fecha, convertido en chip. Agotada pierde la trama y baja a surface-alt:
-            el bloque de marca no se le presta a una fecha que ya no se puede comprar. */}
-        <span
-          className={`absolute left-3 top-3 flex flex-col items-center gap-[2px] rounded-xl px-3 py-[9px] font-mono ${
-            soldOut ? "bg-surface-alt text-white/50" : "trama-fuerte"
-          }`}
-        >
-          <span className="text-[9px] font-bold uppercase leading-none tracking-[0.18em] text-white/85">
-            {rail.weekday}
-          </span>
-          <span className="text-[21px] font-extrabold leading-none tabular-nums">{rail.day}</span>
-          <span className="text-[8.6px] font-bold leading-none tracking-[0.12em] text-white/85">{rail.time}</span>
-        </span>
-
-        {event.last_tickets && !soldOut ? (
-          <span className="absolute right-3 top-3">
-            <UrgencyChip size="sm" />
-          </span>
-        ) : null}
       </FlyerFrame>
 
-      <div className="flex flex-1 flex-col gap-[9px] p-4">
-        <h3 className="text-[20px] font-bold leading-[1.05] tracking-[-0.025em]">
+      <div className="flex flex-1 flex-col p-4">
+        <p className="font-mono text-[12px] font-medium leading-none tabular-nums text-white/[0.66]">
+          {rail.weekday} {rail.day} {rail.month} · {rail.time}
+        </p>
+
+        <h3
+          className={`mt-[10px] text-[18px] font-semibold leading-[1.1] tracking-[-0.02em] ${
+            soldOut ? "text-white/[0.66]" : ""
+          }`}
+        >
           <Link href={`/eventos/${event.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {event.title}
           </Link>
         </h3>
 
         {venue ? (
-          <p className="flex items-center gap-[6px] text-[12.5px] leading-none text-white/[0.58]">
-            <Icon name="pin" size={13} />
+          <p className="mt-2 flex items-center gap-[6px] text-[13px] leading-[1.2] text-white/[0.62]">
+            <Icon name="pin" size={14} className="flex-none text-white/[0.46]" />
             <span className="truncate">{venue}</span>
           </p>
         ) : null}
 
-        {lineup.length ? (
-          <p className="line-clamp-2 text-[12.5px] leading-[1.4] text-white/[0.42]">{lineup.join(" · ")}</p>
+        {support.length ? (
+          <p className="mt-1 truncate text-[13px] leading-[1.4] text-white/[0.46]">con {support.join(" · ")}</p>
         ) : null}
 
         {!soldOut && event.genre ? (
-          <div className="flex flex-wrap gap-[6px]">
-            <Chip size="sm" className="!border-white/[0.16] !text-white/60">
-              {event.genre}
-            </Chip>
-          </div>
+          <p className="mt-1 text-[13px] leading-[1.4] text-white/[0.46]">{event.genre}</p>
         ) : null}
 
-        <div className="relative z-10 mt-auto pt-[6px]">
+        <div className="relative z-10 mt-auto pt-4">
+          {lastTickets ? (
+            <p className="mb-3 flex items-center gap-[6px] text-[12.5px] font-semibold leading-none text-urgencia">
+              <Icon name="flame" size={13} />
+              Últimas entradas
+            </p>
+          ) : null}
+
           {soldOut ? (
             <SoldOutWhatsappCta event={event} source="soldout" compact />
           ) : (

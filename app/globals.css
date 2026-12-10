@@ -572,6 +572,30 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 /**
+ * Próximas fechas del finde vacío: una sola fila a todo el ancho. Son hasta cinco
+ * (`PROXIMAS_FECHAS` en `app/page.tsx`), así que a 1440 entran todas sin una huérfana abajo.
+ */
+@media (min-width: 1024px) {
+  .grilla-proximas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .grilla-proximas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1440px) {
+  .grilla-proximas {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/**
  * Grilla de cards con sidebar al lado. Se queda en 3 columnas a 1440: los 280px del sidebar
  * se comen el ancho que haría falta para una cuarta, y una cuarta columna espachurrada se
  * lee peor que tres cómodas.
@@ -625,22 +649,6 @@ input[type="search"]::-webkit-search-decoration {
 @media (min-width: 1440px) {
   .col-detalle {
     grid-template-columns: 540px minmax(0, 1fr);
-  }
-}
-
-/** Estado vacío de la agenda: contenido + alertas. El lateral nunca pasa de 420px. */
-@media (min-width: 1024px) {
-  .col-vacio {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 380px;
-    align-items: start;
-    gap: 36px;
-  }
-}
-
-@media (min-width: 1440px) {
-  .col-vacio {
-    grid-template-columns: minmax(0, 1fr) 420px;
   }
 }
 

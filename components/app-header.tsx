@@ -72,7 +72,7 @@ export function AppHeader({
   const venues = credentials.officialVenues;
 
   return (
-    <header className="trama gutter flex-none pb-[22px] pt-2 lg:py-10">
+    <header className="trama gutter flex-none pb-[22px] pt-2 lg:py-14">
       {/* La fila de marca desaparece en desktop: el logo, la búsqueda y la campana ya están
           en el header superior de 76px, y repetirlos sería tener dos veces lo mismo. */}
       <div className="flex items-center justify-between lg:hidden">
@@ -102,7 +102,7 @@ export function AppHeader({
 
       {/* En desktop el hero pasa a una sola fila: titular y credencial a la izquierda, el
           selector de días a la derecha. En mobile sigue siendo una columna. */}
-      <div className="lg:flex lg:items-end lg:justify-between lg:gap-12">
+      <div className="lg:flex lg:items-center lg:justify-between lg:gap-12">
         <div className="lg:flex lg:flex-col lg:gap-[18px]">
           <h1 className="display titular-hero mt-5 text-[36px] lg:mt-0">{title}</h1>
 

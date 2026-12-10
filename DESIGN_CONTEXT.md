@@ -432,6 +432,33 @@ flyer difuminado (misma URL, sin segunda descarga).
 el ancho. A lo ancho y a su medida el flyer empujaba "Comprar en Bombo" abajo del pliegue;
 así queda a ~590px en 390×844.
 
+### Diciembre 2026 — home de desktop "unslop" (solo desde 1024px)
+
+Pulido de la home de escritorio sin tocar el sistema (mismos tokens, tipografías, trama y
+regla del chartreuse). **Mobile no cambia**: se verificó comparando capturas a 390×844 de
+`main` y de la rama con las mismas fechas (la única diferencia es ruido del carrusel, que
+también aparece entre dos capturas seguidas de `main`).
+
+- **Finde vacío:** el punteado "Todavía no hay fechas" y la tarjeta ultramar de alertas se
+  juntan en un panel tinta dentro del hero (`EmptyWeekendPanel`), en lugar de los tres tiles
+  en "—". El botón "Activar alertas por WhatsApp" va en blanco: no es compra. Con fechas en
+  el finde, el hero sigue mostrando el selector de tres días.
+- **A todo el ancho:** sin la columna lateral de alertas (`.col-vacio` se borró), las
+  próximas fechas van en `.grilla-proximas` (3/4/5 columnas) y las destacadas en
+  `.grilla-cards`. A 1440 con las 13 fechas de diciembre la página pasó de ~5.500px a ~2.400px.
+- **Agotadas al final** en las grillas de la home de desktop (`soldOutLast`), como ya hacía el
+  carrusel de mobile.
+- **`GridCard`** (solo desktop, se usa en todos los listados): recuadro cuadrado fijo
+  (`FlyerFrame` con `fixedRatio={1}`), sin chip de fecha ni de urgencia sobre el flyer; la
+  fecha abre el cuerpo en mono con mes (`SÁB 26 DIC · 23:59`), el lineup lista solo a los que
+  acompañan al headliner ("con …"), el género va como texto y "Últimas entradas" queda en
+  coral justo arriba del botón. Agotada: flyer en gris.
+- **Encabezados de sección de desktop** en sentence case con cantidad y link
+  (`DesktopSectionHead`); en mobile siguen las etiquetas mono.
+- **Header:** sin la campana (duplicaba "Ayuda"); logo y buscador con el mismo ancho para que
+  la navegación quede centrada. "Agenda" se ve activo en la home.
+- **`DesktopFooter`** en la home con la aclaración de Bombo y los links de confianza.
+
 ---
 
 ## 3. Componentes principales de UI
