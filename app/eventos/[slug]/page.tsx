@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { Fragment } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Chip, InfoBlock, UrgencyChip } from "@/components/chips";
 import {
   BuyCta,
@@ -21,6 +21,16 @@ import { SoldOutStamp } from "@/components/sold-out-stamp";
 import { YoutubeFacade } from "@/components/youtube-facade";
 import { getArtistUpcomingEvents } from "@/lib/artists";
 import { venuePath } from "@/lib/venues";
+import {
+  buildFestivalAbout,
+  buildFestivalDescription,
+  buildFestivalFaq,
+  buildFestivalTitle,
+  formatEditionDato,
+  getFestivalEdition,
+  isFestival,
+  type FestivalEdition
+} from "@/lib/festival";
 import {
   buildSearchIntentAbout,
   buildSearchIntentDescription,
@@ -95,10 +105,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const finished = isPastEvent(event);
-  const nextDate = finished ? findSameArtistEvent(event, await getUpcomingPublishedEvents()) : null;
-  const title = buildSeoTitle(event, finished, nextDate);
-  const description = buildSeoDescription(event, finished, nextDate);
-  const canonicalUrl = absoluteUrl(`/eventos/${event.slug}`);
+  const upcoming = await getUpcomingPublishedEvents();
+  const nextDate = finished ? findSameArtistEvent(event, upcoming) : null;
+  const edition = finished ? null : getFestivalEdition(event, upcoming);
+  const festival = isFestival(event, edition) ? edition : null;
+  const title = festival ? buildFestivalTitle(event) : buildSeoTitle(event, finished, nextDate);
+  const description = festival
+    ? buildFestivalDescription(event, festival)
+    : buildSeoDescription(event, finished, nextDate);
+  // Un día que no es el principal de su edición redirige; por las dudas, el canonical
+  // también apunta a la página principal.
+  const canonicalUrl = absoluteUrl(`/eventos/${edition?.primary.slug ?? event.slug}`);
   const image = absoluteUrl(event.flyer_url || "/og-logo");
 
   return {
@@ -144,6 +161,14 @@ export default async function EventDetailPage({ params }: PageProps) {
   const finished = isPastEvent(event);
 
   const upcomingEvents = await getUpcomingPublishedEvents();
+
+  // Mismo título y mismo link de Bombo en dos días = un abono de varios días cargado como
+  // dos fechas (Ultra Buenos Aires 2027). Una sola página junta lo que antes Google repartía
+  // entre dos casi iguales: los demás días redirigen a la primera.
+  const edition = finished ? null : getFestivalEdition(event, upcomingEvents);
+  if (edition && edition.primary.id !== event.id) permanentRedirect(`/eventos/${edition.primary.slug}`);
+  const festival = isFestival(event, edition) ? edition : null;
+
   const relatedEvents = getRelatedEvents(event, upcomingEvents, finished ? 4 : 3);
   const sameArtistEvent = finished ? findSameArtistEvent(event, upcomingEvents) : null;
 
@@ -159,9 +184,14 @@ export default async function EventDetailPage({ params }: PageProps) {
     buildVipWhatsappMessage(`${getLabelWithCity(event)} (${formatLongDay(event.starts_at).toLowerCase()})`)
   );
 
-  const seoDescription = buildSeoDescription(event, finished, sameArtistEvent);
-  const aboutEvent = buildAboutEvent(event, sameArtistEvent, finished);
-  const faqItems = buildEventFaq(event, isSoldOut, finished, sameArtistEvent, upcomingEvents);
+  const seoDescription = festival
+    ? buildFestivalDescription(event, festival)
+    : buildSeoDescription(event, finished, sameArtistEvent);
+  const aboutEvent =
+    festival && !event.description?.trim()
+      ? buildFestivalAbout(event, festival)
+      : buildAboutEvent(event, sameArtistEvent, finished);
+  const faqItems = buildEventFaq(event, isSoldOut, finished, sameArtistEvent, upcomingEvents, festival);
   const eventUrl = absoluteUrl(`/eventos/${event.slug}`);
   const goUrl = absoluteUrl(`/go/${event.slug}`);
   const eventImage = absoluteUrl(event.flyer_url || "/og-logo");
@@ -414,7 +444,7 @@ export default async function EventDetailPage({ params }: PageProps) {
 
               {/* Fecha en mono chartreuse: es el dato firma del sistema, no un CTA. */}
               <p className="mt-3 font-mono text-[12px] font-bold uppercase leading-none tracking-[0.05em] text-cta lg:mt-5 lg:text-[13px]">
-                {formatDatoRange(event.starts_at, event.end_at)}
+                {festival ? formatEditionDato(festival) : formatDatoRange(event.starts_at, event.end_at)}
               </p>
 
               {/* Fecha finalizada con el mismo artista de nuevo en agenda: el aviso va arriba de
@@ -892,7 +922,8 @@ function buildEventFaq(
   isSoldOut: boolean,
   finished: boolean,
   nextDate: EventRecord | null,
-  upcomingEvents: EventRecord[]
+  upcomingEvents: EventRecord[],
+  festival: FestivalEdition | null = null
 ): EventFaqItem[] {
   if (finished && nextDate) return buildFinishedWithNextDateFaq(event, nextDate);
 
@@ -907,6 +938,8 @@ function buildEventFaq(
     : isSoldOut
       ? `La fecha figura como Sold Out en Bombo. Podés escribirnos por WhatsApp para que te avisemos si se libera alguna entrada o si quedan mesas para ${label}.`
       : `Tocá "Comprar en Bombo" y te abrimos el link oficial del evento. El precio, la disponibilidad y el pago se completan en Bombo.`;
+
+  if (festival) return buildFestivalFaq(event, festival, { buyAnswer, address });
 
   // Una pregunta por artista del título con todas sus fechas vigentes en el país. Es la
   // búsqueda que más impresiones trae ("solomun argentina", "miss monique argentina 2026") y

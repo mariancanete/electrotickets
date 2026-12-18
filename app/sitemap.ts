@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getUpcomingArtists } from "@/lib/artists";
 import { getUpcomingVenues } from "@/lib/venues";
+import { getSecondaryEditionSlugs } from "@/lib/festival";
 import { getRecentPastPublishedEvents, getUpcomingPublishedEvents } from "@/lib/events";
 import { siteConfig } from "@/lib/site";
 
@@ -29,9 +30,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteConfig.url}/privacidad`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 }
   ];
 
+  const secondaryEditionSlugs = getSecondaryEditionSlugs(upcomingEvents);
+
   return [
     ...baseRoutes,
-    ...upcomingEvents.map((event) => ({
+    // Los días que no son la página principal de su edición redirigen: no van al sitemap.
+    ...upcomingEvents.filter((event) => !secondaryEditionSlugs.has(event.slug)).map((event) => ({
       url: `${siteConfig.url}/eventos/${event.slug}`,
       lastModified: new Date(event.updated_at || event.created_at || event.starts_at),
       changeFrequency: "weekly" as const,

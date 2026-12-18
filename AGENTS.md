@@ -96,6 +96,9 @@ The admin route must not be visible in public navigation.
   dates of the same venue.
 - Event titles stay under 60 characters (Google rewrites longer ones). Meta descriptions start
   with the search ("Entradas para X en Venue, Ciudad") and end with "mesas VIP por WhatsApp".
+- Multi-day festivals loaded as one event per day: same title + same Bombo link = one edition
+  (`lib/festival.ts`). The first day is the page; the others 308-redirect to it and stay out of
+  the sitemap. Load lineup and description on the first day.
 - `/go/[slug]` answers with `X-Robots-Tag: noindex` and does not record clicks from bots.
 - **Never 404 a past event.** Its URL keeps ranking and backlinks; render the "finalizado"
   state with alternatives instead.
