@@ -737,6 +737,31 @@ Comparativa de las fechas de Mute (28 días al 9/12, consulta "[artista] mute"):
   noches del 31 (Miss Monique en Mute). En festivales (el título no nombra a ningún artista) no
   se suman.
 
+### Diciembre 2026 (18/12): medición del PR #46 y Ultra Buenos Aires
+
+**Medición** (Search Console, 8 días antes contra 7 días después del merge del 9/12): clics por
+día 49,9 → 67,1 (+34 %), impresiones por día 1.218 → 1.698 (+39 %), posición 6,45 → 6,07; el
+CTR quedó igual (~4 %). Todas las fechas de Mute subieron en clics; `/artistas/solomun` es la
+página con más clics del sitio (94) y `/venues/mute` sumó 34 en una semana. Hay efecto de
+temporada (enero se acerca), así que es una señal, no una prueba.
+
+**Bug del PR #46 corregido:** `buildSearchQuestions` salteaba las fechas cuyo título es igual
+al artista (CamelPhat, Miss Monique…) porque comparaba `artist === event.title` para detectar
+festivales. Ahora usa `titleNamesNoArtist`.
+
+**Ultra Buenos Aires** estaba en posición 9-10 con 0 clics. Causas: dos páginas iguales (2/4 y
+3/4) con el mismo link de Bombo —un abono de dos días cargado dos veces—, "Argentina" fuera
+del título cuando "ultra argentina 2027" era el 68 % de las impresiones, y lineup "TBA" el día
+que se anunció la fase 1.
+
+- `lib/festival.ts`: **mismo título + mismo link de Bombo = misma edición.** El primer día es
+  la página; los demás redirigen (308) y salen del sitemap. Si el título no nombra a ningún
+  artista, la página se arma como festival: `ULTRA BUENOS AIRES 2027 · Argentina | Lineup y
+  entradas`, fecha "VIE 02.04 Y SÁB 03.04", descripción con los dos días y el lineup, FAQ
+  ("¿Cuándo es ULTRA Argentina 2027?", "¿Cuál es el lineup…?", "¿La entrada sirve para los 2
+  días?").
+- El lineup y la descripción se cargan a mano en el panel, en la fecha del primer día.
+
 ### Descartado a propósito de la referencia visual
 
 Banderas de país (el sitio es solo Argentina), fila de estadísticas (requeriría inventar

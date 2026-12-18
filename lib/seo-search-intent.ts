@@ -52,12 +52,22 @@ export function isNewYearsEve(event: Pick<EventRecord, "starts_at">) {
   return getDayKeyIso(event.starts_at).endsWith("-12-31");
 }
 
+/** Artistas del lineup que el título nombra. Vacío en un festival ("ULTRA BUENOS AIRES"). */
+function getNamedArtists(event: EventRecord) {
+  const title = normalizeText(event.title);
+  return getHeadliners(event).filter((artist) => title.includes(normalizeText(artist)));
+}
+
+/** El título es una marca de festival y no un show: no nombra a ningún artista del lineup. */
+export function titleNamesNoArtist(event: EventRecord) {
+  return getNamedArtists(event).length === 0;
+}
+
 /** "SOLOMUN", o "MASSANO y KEVIN DE VRIES". Es como se busca: por artista, no por el nombre de la fiesta. */
 export function getArtistName(event: EventRecord) {
   // Solo los artistas que el título nombra. En un festival ("ULTRA BUENOS AIRES") el título no
   // nombra a nadie y se busca por el nombre del evento, no por el primero del lineup.
-  const title = normalizeText(event.title);
-  const named = getHeadliners(event).filter((artist) => title.includes(normalizeText(artist)));
+  const named = getNamedArtists(event);
   return named.length ? joinList(named) : event.title;
 }
 
@@ -131,7 +141,9 @@ export function buildSearchQuestions(event: EventRecord, { address }: { address:
   const city = getEventCity(event);
   const venue = event.venue_name?.trim();
   // "¿Dónde toca ULTRA BUENOS AIRES…?" no es una pregunta: en festivales no se suma.
-  if (!city || !venue || artist === event.title) return [];
+  // Antes comparaba `artist === event.title`, que también es cierto en "CAMELPHAT" o "MISS
+  // MONIQUE" (título = artista): esas fechas se quedaban sin estas preguntas.
+  if (!city || !venue || titleNamesNoArtist(event)) return [];
 
   const when = `el ${formatSeoDate(event.starts_at)}, con puertas a las ${formatTime(event.starts_at)}`;
   const items: EventFaqItem[] = [
