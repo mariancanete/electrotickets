@@ -74,7 +74,7 @@ export function MyTicketsScreen({
           <div className="flex items-center gap-[10px] lg:gap-[14px]">
             <h2 className="dato-seccion lg:!text-[11.5px]">Próximas</h2>
             <span className="h-px flex-1 bg-white/10" />
-            <span className="font-mono text-[11px] font-bold leading-none text-white/45 lg:text-[12px]">
+            <span className="font-mono text-[11px] font-bold leading-none text-white/55 lg:text-[12px]">
               {list.length}
             </span>
           </div>

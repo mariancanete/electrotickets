@@ -196,7 +196,7 @@ export default function FaqPage() {
              * está acá—, y van en texto chico y blanco tenue para no competir con el bloque
              * de contacto.
              */}
-            <nav className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 pt-2 text-[12px] leading-none text-white/45 lg:justify-start lg:pt-4">
+            <nav className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 pt-2 text-[12px] leading-none text-white/55 lg:justify-start lg:pt-4">
               <Link href="/quienes-somos" className="t150 underline decoration-white/25 underline-offset-4 hover:text-white">
                 Quiénes somos
               </Link>

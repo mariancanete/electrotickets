@@ -65,7 +65,7 @@ export default async function BuyPage({ params }: PageProps) {
           label="Consultar precio por WhatsApp"
         />
       </div>
-      <p className="text-center text-[11.5px] leading-[1.4] text-white/45 lg:text-[12.5px]">
+      <p className="text-center text-[11.5px] leading-[1.4] text-white/55 lg:text-[12.5px]">
         Se abre la app de Bombo · ElectroTickets no procesa el pago
       </p>
     </>

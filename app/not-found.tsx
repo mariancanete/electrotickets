@@ -16,7 +16,7 @@ export default function NotFound() {
           <span className="grid h-14 w-14 place-items-center rounded-card bg-surface text-white/35">
             <Icon name="search" size={28} />
           </span>
-          <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-[0.16em] text-white/45">404</p>
+          <p className="font-mono text-[11px] font-bold uppercase leading-none tracking-[0.16em] text-white/55">404</p>
           <h1 className="text-[21px] font-bold leading-[1.2] tracking-[-0.025em]">No encontramos esa página</h1>
           <p className="text-[13.5px] leading-[1.55] text-white/55">Puede que la fecha ya no esté publicada.</p>
           <Link

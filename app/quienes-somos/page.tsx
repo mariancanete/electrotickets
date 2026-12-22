@@ -128,7 +128,7 @@ export default function AboutPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[12.5px] leading-[1.5] text-white/45">
+            <p className="mt-3 text-[12.5px] leading-[1.5] text-white/55">
               Todo eso ocurre en Bombo, que es la plataforma oficial donde se completa la compra.
             </p>
           </section>

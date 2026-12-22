@@ -106,7 +106,7 @@ export function DateCard({
             ) : null}
 
             {lineup.length ? (
-              <p className="line-clamp-2 text-[11.5px] leading-[1.35] text-white/[0.42]">{lineup.join(" · ")}</p>
+              <p className="line-clamp-2 text-[11.5px] leading-[1.35] text-white/55">{lineup.join(" · ")}</p>
             ) : null}
 
             {/* Sold out y últimas entradas nunca conviven: una fecha agotada no puede estar

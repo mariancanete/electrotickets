@@ -142,7 +142,9 @@ body {
   line-height: 1;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  /* .55 y no .45: a 11px el .45 daba 4,49:1 sobre ink, abajo del 4,5:1 de WCAG AA. Es el piso
+     para cualquier texto gris del sitio; más bajo que eso queda solo para íconos y adornos. */
+  color: rgba(255, 255, 255, 0.55);
 }
 
 /**

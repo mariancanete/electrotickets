@@ -312,7 +312,7 @@ function FeaturedDate({ event }: { event: EventRecord }) {
             </p>
           ) : null}
           {lineup.length ? (
-            <p className="mt-[6px] line-clamp-2 text-[12px] leading-[1.4] text-white/45 lg:hidden">
+            <p className="mt-[6px] line-clamp-2 text-[12px] leading-[1.4] text-white/55 lg:hidden">
               {lineup.join(" · ")}
             </p>
           ) : null}
@@ -351,7 +351,7 @@ function FeaturedDate({ event }: { event: EventRecord }) {
 
           {/* La expectativa va antes del clic: descubrir que la compra termina afuera después
               de tocar es donde se pierde la gente. En mobile esta línea vive en el detalle. */}
-          <p className="mt-3 hidden items-center gap-2 text-[12.5px] leading-none text-white/45 lg:flex">
+          <p className="mt-3 hidden items-center gap-2 text-[12.5px] leading-none text-white/55 lg:flex">
             <Icon name="shield" size={14} />
             Link oficial · precio y lotes actualizados en Bombo
           </p>
@@ -383,7 +383,7 @@ function AgendaRow({ event }: { event: EventRecord }) {
         <span className="block truncate text-[16px] font-bold leading-[1.1] tracking-[-0.02em]">{event.title}</span>
         {venue ? <span className="mt-[5px] block truncate text-[12px] leading-none text-white/55">{venue}</span> : null}
         {lineup.length ? (
-          <span className="mt-1 block truncate text-[11.5px] leading-none text-white/40">{lineup.join(" · ")}</span>
+          <span className="mt-1 block truncate text-[11.5px] leading-none text-white/55">{lineup.join(" · ")}</span>
         ) : null}
         {/* La fila no tenía ninguna señal de urgencia: una fecha por agotarse se veía igual
             que cualquier otra. */}
@@ -436,7 +436,7 @@ function EmptyWeekend({
     <div className="gutter flex flex-1 flex-col gap-[14px] pt-4 lg:gap-0 lg:pt-0">
       <div className="contents">
         <div className="flex flex-none flex-col items-center gap-[11px] rounded-block border border-dashed border-white/20 p-5 text-center lg:hidden">
-          <span className="flex items-center gap-2 text-white/45">
+          <span className="flex items-center gap-2 text-white/55">
             <Icon name="cal" size={16} />
             <span className="font-mono text-[11px] font-bold uppercase leading-none tracking-[0.16em] lg:text-[12px]">
               {range}

@@ -147,7 +147,7 @@ export function EventBrowser({
               onChange={(event) => setFilters((current) => ({ ...current, q: event.target.value }))}
               placeholder="DJ, venue, género…"
               aria-label="Buscar fechas"
-              className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-white/40 lg:text-[16px]"
+              className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-white/55 lg:text-[16px]"
             />
             {filters.q ? (
               <button
