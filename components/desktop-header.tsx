@@ -77,7 +77,7 @@ export function DesktopHeader() {
             className="btn-out t150 flex h-[42px] w-[240px] items-center gap-[10px] rounded-full border border-white/[0.18] bg-black/30 px-4"
           >
             <Icon name="search" size={17} className="text-white/[0.48]" />
-            <span className="text-[13.5px] leading-none text-white/[0.42]">Buscar artista o club</span>
+            <span className="text-[13.5px] leading-none text-white/55">Buscar artista o club</span>
           </Link>
         )}
       </div>

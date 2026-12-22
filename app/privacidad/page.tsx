@@ -31,7 +31,7 @@ export default function PrivacyPage() {
         <div className="flex flex-col gap-5 px-[18px]">
           <div>
             <h2 className="text-[24px] font-bold leading-[1.15] tracking-[-0.03em]">Política de privacidad</h2>
-            <p className="mt-2 font-mono text-[11px] font-bold uppercase leading-none tracking-[0.16em] text-white/45">
+            <p className="mt-2 font-mono text-[11px] font-bold uppercase leading-none tracking-[0.16em] text-white/55">
               Última actualización: agosto 2026
             </p>
           </div>

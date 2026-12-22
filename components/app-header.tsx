@@ -168,7 +168,7 @@ export function TabHeader({
   return (
     <div className="gutter flex-none pb-4 pt-1 lg:pb-6 lg:pt-[34px]">
       {eyebrow ? (
-        <p className="font-mono text-[10px] font-bold uppercase leading-none tracking-[0.22em] text-white/45">
+        <p className="font-mono text-[10px] font-bold uppercase leading-none tracking-[0.22em] text-white/55">
           {eyebrow}
         </p>
       ) : null}

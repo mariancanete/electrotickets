@@ -113,7 +113,7 @@ export default async function EventsPage({ searchParams }: PageProps) {
                       </span>
                     </h2>
                     <span className="h-px flex-1 bg-white/10" />
-                    <span className="font-mono text-[11px] font-bold leading-none text-white/45 lg:hidden">
+                    <span className="font-mono text-[11px] font-bold leading-none text-white/55 lg:hidden">
                       {dayEvents.length}
                     </span>
                   </div>
