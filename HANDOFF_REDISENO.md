@@ -455,7 +455,7 @@ Nuevos: `venue_vip` y `bombo_return` (P2). Se reusan `home_alerts`, `home_vip`, 
 
 ### 5.4 Admin
 
-El panel de Conversión (`components/admin-dashboard.tsx`) agrupa por placement. Conviene que
+(El panel de Conversión se quitó del admin en diciembre de 2026.) Agrupaba por placement. Conviene que
 sume una agrupación por familia (inicio, agenda, buscar, detalle, venue, mis entradas) para leer
 de un vistazo qué sección vende. Es solo visual y no cambia datos.
 

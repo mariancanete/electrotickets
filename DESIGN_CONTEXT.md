@@ -659,7 +659,7 @@ El panel de Conversión (clics y ventas) se quitó a pedido del dueño.
 
 - **El panel guardaba ciudad y provincia al revés.** Los valores por defecto "Buenos Aires" /
   "CABA" estaban invertidos en el formulario, en la edición, al elegir un venue y en las
-  APIs (`components/admin-dashboard.tsx`, `app/api/admin/events`, `app/api/admin/catalog`).
+  APIs (`components/admin/`, `app/api/admin/events`, `app/api/admin/catalog`).
   Cambiar el default de la columna en Supabase no alcanzaba: el panel siempre manda su
   propio valor. Ahora: ciudad "CABA", provincia "Buenos Aires".
   `supabase/07-city-province.sql` arregla los defaults de columna y da vuelta las filas
