@@ -762,18 +762,13 @@ body:has(.adm)::before {
   align-self: start;
 }
 
-/* La card pública es translúcida en pantallas chicas: necesita su fondo oscuro detrás. */
+/* La card pública va sobre el fondo oscuro del sitio. */
 .adm-preview-card {
   margin-bottom: 12px;
+  padding: 16px;
   border-radius: 22px;
-  background: #0a0a14;
+  background: #080a10;
   color: #fff;
-}
-
-@media (min-width: 1024px) {
-  .adm-preview-card {
-    border-radius: 16px;
-  }
 }
 
 .adm-savebar {

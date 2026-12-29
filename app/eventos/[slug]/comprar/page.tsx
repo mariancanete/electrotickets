@@ -124,7 +124,7 @@ export default async function BuyPage({ params }: PageProps) {
               </div>
 
               <div className="flex items-center gap-[14px]">
-                <h3 className="dato-seccion lg:!text-[11.5px]">Cómo sigue</h3>
+                <h3 className="dato-seccion">Cómo sigue</h3>
                 <span className="hidden h-px flex-1 bg-white/10 lg:block" />
               </div>
 

@@ -592,6 +592,19 @@ function withCurrent(records: { name: string }[], current: string) {
 function Preview({ draft, flyerSrc }: { draft: EventDraft; flyerSrc: string }) {
   const startsAt = fromLocalInput(draft.starts_at);
   const { sale, ...fields } = draft;
+
+  // En la web la proporción la calcula el servidor; acá se mide el flyer recién elegido.
+  const [measured, setMeasured] = useState<{ src: string; ratio: number } | null>(null);
+  useEffect(() => {
+    if (!flyerSrc) return;
+    const image = new Image();
+    image.onload = () => setMeasured({ src: flyerSrc, ratio: image.naturalHeight / image.naturalWidth });
+    image.src = flyerSrc;
+    return () => {
+      image.onload = null;
+    };
+  }, [flyerSrc]);
+
   const event: EventRecord = {
     ...fields,
     id: draft.id || "preview",
@@ -599,6 +612,7 @@ function Preview({ draft, flyerSrc }: { draft: EventDraft; flyerSrc: string }) {
     // Sin slug todavía, los links de la card apuntan al listado y no a una página inexistente.
     slug: draft.slug,
     flyer_url: flyerSrc || null,
+    flyer_ratio: measured?.src === flyerSrc ? measured.ratio : null,
     lineup: splitLineup(draft.lineup),
     // Sin fecha todavía se usa una fija: la card necesita una para poder dibujarse.
     starts_at: startsAt || "2027-01-01T02:59:00.000Z",

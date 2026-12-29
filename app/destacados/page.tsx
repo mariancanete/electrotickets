@@ -4,6 +4,8 @@ import { ScreenHeader } from "@/components/app-header";
 import { BottomNav, NavSpacer } from "@/components/bottom-nav";
 import { DateCard } from "@/components/date-card";
 import { getUpcomingPublishedEvents } from "@/lib/events";
+import { DesktopFooter } from "@/components/desktop-footer";
+import { MonthWall } from "@/components/month-wall";
 import { DesktopHeader } from "@/components/desktop-header";
 
 // Una hora; los cambios del panel se publican al instante (ver `revalidatePublicPages`).
@@ -30,7 +32,11 @@ export default async function FeaturedEventsPage() {
       <main className="flex min-h-screen flex-col pt-2">
         <ScreenHeader title="Destacados" backHref="/" />
 
-        <div className="flex flex-col gap-3 px-[18px]">
+        <div className="gutter">
+          <MonthWall events={featuredEvents} placement="featured_list" priorityFirst />
+        </div>
+
+        <div className={`flex flex-col gap-3 px-[18px] ${featuredEvents.length ? "lg:hidden" : "gutter lg:w-full lg:max-w-[760px]"}`}>
           {featuredEvents.length ? (
             featuredEvents.map((event, index) => (
               <DateCard key={event.id} event={event} placement="listado_card" priority={index === 0} />
@@ -52,6 +58,7 @@ export default async function FeaturedEventsPage() {
 
         <NavSpacer />
       </main>
+      <DesktopFooter />
       <BottomNav />
     </>
   );

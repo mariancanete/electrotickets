@@ -14,13 +14,13 @@ const tabs: { href: string; label: string; icon: IconName; match: (path: string)
 /**
  * Nav inferior — 74px más la safe area del dispositivo.
  *
- * El tab activo usa chartreuse, que es la única excepción a "el chartreuse es el color de
+ * El tab activo usa cian, que es la única excepción a "el cian es el color de
  * comprar": el nav es la superficie donde el usuario se ubica, y el color de marca de la app
  * marca dónde está parado.
  *
  * **Salvo en Ayuda.** Esa pantalla no convierte y está definida como la única con cero
- * chartreuse, así que su tab activo se resuelve en blanco. Es una inconsistencia deliberada:
- * si Ayuda encendiera el chartreuse en el nav, la pantalla dejaría de cumplir su propia
+ * cian, así que su tab activo se resuelve en blanco. Es una inconsistencia deliberada:
+ * si Ayuda encendiera el cian en el nav, la pantalla dejaría de cumplir su propia
  * regla justo en el elemento más visible.
  *
  * A partir de 1024px esta barra desaparece entera y su contenido pasa al header superior

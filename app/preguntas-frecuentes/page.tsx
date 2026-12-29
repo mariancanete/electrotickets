@@ -6,6 +6,7 @@ import { BottomNav, NavSpacer } from "@/components/bottom-nav";
 import { Icon } from "@/components/icons";
 import { bomboAppLinks } from "@/lib/site";
 import { buildGeneralWhatsappMessage, whatsappUrlOrGroup } from "@/lib/whatsapp";
+import { DesktopFooter } from "@/components/desktop-footer";
 import { DesktopHeader } from "@/components/desktop-header";
 
 export const metadata: Metadata = {
@@ -99,10 +100,10 @@ const faqs: FaqItem[] = [
 /**
  * Pantalla 09 — Ayuda.
  *
- * **Cero chartreuse, a propósito.** Esta pantalla no convierte: quien llega acá tiene una
+ * **Cero cian, a propósito.** Esta pantalla no convierte: quien llega acá tiene una
  * duda, no una intención de compra, y ofrecerle un botón de comprar entre las respuestas
- * sería contestarle otra cosa. El único acento es el bloque ultramar de contacto, y el tab
- * activo del nav se resuelve en blanco en lugar del chartreuse habitual.
+ * sería contestarle otra cosa. El único acento es el bloque de vidrio de contacto, y el tab
+ * activo del nav se resuelve en blanco en lugar del cian habitual.
  *
  * El acordeón usa `<details>`: abre y cierra sin JavaScript, y el contenido de las respuestas
  * queda en el HTML aunque estén cerradas, que es lo que necesita el indexado.
@@ -214,6 +215,7 @@ export default function FaqPage() {
 
         <NavSpacer />
       </main>
+      <DesktopFooter />
       <BottomNav />
     </>
   );

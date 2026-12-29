@@ -150,6 +150,22 @@ export function getDayKeyIso(date: string) {
   }).format(nightOf(date));
 }
 
+/** Mes de la noche a la que pertenece la fecha (`2027-01`). */
+export function getMonthKey(date: string) {
+  return getDayKeyIso(date).slice(0, 7);
+}
+
+/** Título de mes de la pared de desktop: `Enero 2027`. */
+export function formatMonthHeading(date: string) {
+  return `${formatMonthLabel(date)} ${part(nightOf(date), { year: "numeric" })}`;
+}
+
+/** Chip de mes del listado: `Enero`. */
+export function formatMonthLabel(date: string) {
+  const month = part(nightOf(date), { month: "long" });
+  return `${month.charAt(0).toUpperCase()}${month.slice(1)}`;
+}
+
 /** Hora local del evento, 0–23. La usa el filtro de horario. */
 export function getHour(date: string) {
   return Number(part(new Date(date), { hour: "2-digit", hour12: false }));
@@ -160,23 +176,6 @@ export function formatDayLabel(date: string) {
   const value = nightOf(date);
   const weekday = part(value, { weekday: "long" });
   return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${part(value, { day: "2-digit" })}`;
-}
-
-/** Tile del selector de tres días de la home: `VIE` / `30`. */
-export function getDayTile(date: Date) {
-  return {
-    weekday: abbr(part(date, { weekday: "short" })),
-    day: part(date, { day: "2-digit" }),
-    key: part(date, { year: "numeric", month: "2-digit", day: "2-digit" })
-  };
-}
-
-/** Rango del bloque punteado del estado vacío: `30 OCT — 01 NOV`. */
-export function formatRange(from: Date, to: Date) {
-  const start = `${part(from, { day: "2-digit" })} ${abbr(part(from, { month: "short" }))}`;
-  const end = `${part(to, { day: "2-digit" })} ${abbr(part(to, { month: "short" }))}`;
-
-  return `${start} — ${end}`;
 }
 
 export function getDayBadge(date: string) {

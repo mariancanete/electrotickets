@@ -9,9 +9,10 @@ los pendientes de §6.
 > (qué hay y por qué), y recién después `HANDOFF_REDISENO.md`, que es una **propuesta** de
 > rediseño de octubre que se implementó solo en parte (ver §6).
 
-> El sistema visual vigente es **Hora Pico** (§2.5). Reemplaza al sistema violeta + cyan con
-> Archivo + DM Mono que describen los PR #22 a #26. Todo lo anterior a §2.5 queda como
-> historial: sirve para entender por qué se decidió algo, no para copiar tokens.
+> El sistema visual vigente es **Vidrio**, en todos los anchos; en desktop, con la composición
+> **Cartelera** (final de §2, "Desktop Cartelera"). Hora Pico (chartreuse, ultramar, Space
+> Grotesk) y todo lo anterior queda como historial: sirve para entender por qué se decidió
+> algo, no para copiar tokens.
 
 ---
 
@@ -459,6 +460,30 @@ también aparece entre dos capturas seguidas de `main`).
   la navegación quede centrada. "Agenda" se ve activo en la home.
 - **`DesktopFooter`** en la home con la aclaración de Bombo y los links de confianza.
 
+### Diciembre 2026 — Desktop "Cartelera": un solo sistema en todos los anchos
+
+Desktop deja Hora Pico y pasa a los tokens de mobile (Vidrio). El dueño eligió esta dirección
+entre dos prototipos. **Mobile no cambia**: se comparó por píxel en 19 pantallas a 390 y 1023px.
+
+- **Tokens:** los de Vidrio viven en `@theme` y ya no hay media query que los pise. Cian = comprar
+  (y marca/fecha), blanco = selección, ámbar = "Últimas entradas". Space Grotesk queda solo para
+  el logo y el panel.
+- **Home** (`home-desktop.tsx`): misma selección que el carrusel de mobile en una tira de flyers
+  (`flyer-strip.tsx`); el elegido se abre con el botón de compra. Debajo, el resto por mes, sin
+  repetir. Los lineups y descripciones de las fechas cerradas van en el HTML (`hidden`). Reemplaza a `agenda-screen.tsx` y su selector de tres días.
+- **Pared** (`.muro` + `month-wall.tsx` + `GridCard`): los flyers van enteros y a su medida; cada
+  card crece según `--ar`, así una fila queda pareja. `GridCard` va siempre dentro de `.muro`.
+  La card entera abre el detalle y dispara `select_date` (antes solo lo hacía el botón). El
+  link lleva "Entradas para … en …" en `sr-only`: es el texto de ancla, no sacarlo.
+- **`/eventos`:** `filter-bar.tsx` reemplaza al sidebar. Filtro nuevo `?mes=2027-01`; mes y noche
+  se excluyen entre sí.
+- **Detalle:** panel de compra debajo del título y flyer pegado. Salió "Guardar", que no hacía
+  nada, y el ícono de precio por WhatsApp, igual que en mobile.
+- **Ambiente** (`flyer-ambience.tsx`): el flyer a 64px, difuminado y a brillo .33 para no perder
+  contraste con flyers claros.
+- **Trampa:** `.gutter` vive fuera de las capas de Tailwind, así que `lg:px-0` no lo anula. Un
+  `.gutter` adentro de `.gutter-lg` se anula solo (regla en `globals.css`).
+
 ---
 
 ## 3. Componentes principales de UI
@@ -467,13 +492,13 @@ también aparece entre dos capturas seguidas de `main`).
 
 | Archivo | Qué es |
 |---|---|
-| `app/globals.css` | **Fuente de verdad del sistema visual.** Tokens de Hora Pico, `@theme`, `.trama`, `.rayado`, `.dato`, `.display`, foco, reduced-motion |
+| `app/globals.css` | **Fuente de verdad del sistema visual.** Tokens de Vidrio, `@theme`, `.trama`, `.rayado`, `.dato`, `.display`, foco, reduced-motion |
 | `app/layout.tsx` | Carga de fuentes (`next/font`), sprite de íconos, GA4 y Clarity |
 | `components/icons.tsx` | **Set de 24 glifos** (se sumó `flame`) + isotipo `Mark`. `IconSprite` va una vez en el layout |
 | `components/date-card.tsx` | **La card de fecha.** Se reusa en 02, 05, 06, 07 y 08. No hay card especial de búsqueda |
 | `components/cta.tsx` | `BuyCta` (56px, va a `/go/`), `CardCta` (44px, abre el detalle), `SoldOutWhatsappCta` (agotada → WhatsApp; reemplazó a `SoldOutCta`), `WhatsappIconButton`, `WhatsappGroupButton` |
 | `components/bottom-nav.tsx` | Nav de 4 tabs + `NavSpacer`, que reserva su alto al final de cada pantalla |
-| `components/app-header.tsx` | `AppHeader` (marca ultramar con trama), `ScreenHeader`, `TabHeader`, `Wordmark` |
+| `components/app-header.tsx` | `ScreenHeader`, `TabHeader`, `Wordmark` |
 | `components/chips.tsx` | `Chip`, `UrgencyChip` (llama + "Últimas entradas", tamaños sm/md/lg), `CredentialChip`, `InfoBlock` |
 | `components/flyer-image.tsx` | **`FlyerFrame`** (recuadro a la medida del flyer), `FlyerImage`, `FlyerFallback`. `Flyer` ya no existe |
 | `components/sold-out-stamp.tsx` | Sello de agotada sobre el flyer (`sm` banda, `lg`, `xl`) |
@@ -491,7 +516,7 @@ también aparece entre dos capturas seguidas de `main`).
 
 | Archivo | Notas |
 |---|---|
-| `app/page.tsx` + `components/agenda-screen.tsx` | Pantallas **01 y 05**. Misma ruta, dos estados: el vacío no es un error |
+| `app/page.tsx` + `components/home-screen.tsx` (mobile) + `components/home-desktop.tsx` | Pantallas **01 y 05**. El vacío no es un error |
 | `app/eventos/page.tsx` | Pantalla **02**. Agrupado por noche, con la barra de filtros aplicados |
 | `app/eventos/[slug]/page.tsx` | Pantalla **03**. **El archivo más grande y más sensible.** Contiene el JSON-LD |
 | `app/eventos/[slug]/comprar/page.tsx` | Pantalla **04**. `noindex`: es pantalla de paso, no landing |

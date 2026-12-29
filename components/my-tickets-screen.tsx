@@ -72,7 +72,7 @@ export function MyTicketsScreen({
       <div className="col-entradas gutter flex flex-col gap-3 lg:pb-[46px] lg:pt-[26px]">
         <div className="flex flex-col gap-3 lg:gap-5">
           <div className="flex items-center gap-[10px] lg:gap-[14px]">
-            <h2 className="dato-seccion lg:!text-[11.5px]">Próximas</h2>
+            <h2 className="dato-seccion">Próximas</h2>
             <span className="h-px flex-1 bg-white/10" />
             <span className="font-mono text-[11px] font-bold leading-none text-white/55 lg:text-[12px]">
               {list.length}
@@ -116,8 +116,8 @@ export function MyTicketsScreen({
 /**
  * Pantalla 07 — Mis entradas vacío.
  *
- * "Ver la agenda" es una píldora **delineada**, no chartreuse: lleva a mirar, no a comprar.
- * El único chartreuse de la pantalla es el CTA de la fecha del finde, que es lo que convierte
+ * "Ver la agenda" es una píldora **delineada**, no cian: lleva a mirar, no a comprar.
+ * El único cian de la pantalla es el CTA de la fecha del finde, que es lo que convierte
  * el vacío en una salida en lugar de un callejón.
  */
 function EmptyTickets({ weekendEvents }: { weekendEvents: EventRecord[] }) {
@@ -139,7 +139,7 @@ function EmptyTickets({ weekendEvents }: { weekendEvents: EventRecord[] }) {
             Cuando toques comprar, la fecha queda acá para que no se te pase.
           </p>
           {/* Delineada y de 260px fijos en desktop: no lleva a comprar, así que no es
-              chartreuse, y no se estira con la ventana. */}
+              cian, y no se estira con la ventana. */}
           <Link
             href="/"
             className="btn-out t150 mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-white/40 text-white lg:w-[260px]"
@@ -154,7 +154,7 @@ function EmptyTickets({ weekendEvents }: { weekendEvents: EventRecord[] }) {
         {weekendEvents.length ? (
           <>
             <div className="flex items-center gap-[14px]">
-              <h2 className="dato-seccion lg:!text-[11.5px]">Este finde</h2>
+              <h2 className="dato-seccion">Este finde</h2>
               <span className="hidden h-px flex-1 bg-white/10 lg:block" />
             </div>
 
@@ -162,9 +162,9 @@ function EmptyTickets({ weekendEvents }: { weekendEvents: EventRecord[] }) {
               <DateCard event={weekendEvents[0]} placement="mis_entradas_card" />
             </div>
 
-            {/* El único chartreuse de la pantalla son los CTA de estas cards: es lo que
+            {/* El único cian de la pantalla son los CTA de estas cards: es lo que
                 convierte el vacío en una salida en lugar de un callejón. */}
-            <div className="grilla-cards hidden">
+            <div className="muro hidden">
               {weekendEvents.map((event) => (
                 <GridCard key={event.id} event={event} placement="mis_entradas_card" />
               ))}

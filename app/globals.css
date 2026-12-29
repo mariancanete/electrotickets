@@ -1,60 +1,52 @@
 @import "tailwindcss";
 
 /**
- * Sistema visual de ElectroTickets — **Hora Pico**.
+ * Sistema visual de ElectroTickets — **Vidrio**, en todos los anchos.
  *
- * Reemplaza al sistema anterior (violeta + cyan, Archivo + DM Mono) por el del rediseño de
- * 9 pantallas: ultramar + chartreuse + coral sobre negro, trama de semitono, íconos sólidos.
+ * Mobile y desktop comparten tokens: fondo casi negro, superficies translúcidas, Manrope y mono
+ * para los datos. Desktop suma la **Cartelera**: el flyer entero manda y tiñe el fondo.
  *
- * La regla que sostiene todo: **el chartreuse es el color de comprar**. Si un elemento es
- * `#CBFF1F`, lleva a comprar. Nada más lo usa: ni filtros, ni selección, ni alertas. Cuando
- * hace falta destacar algo que no es una compra, se usa blanco (selección) o ultramar
- * (marca, informativo). El coral avisa escasez y nada más.
+ * La regla que sostiene todo: **el cian es el color de comprar** (y marca: isotipo, fecha).
+ * Selección y navegación van en blanco; el ámbar avisa "Últimas entradas" y nada más.
  */
 
 @theme {
-  /* Space Grotesk cubre display y cuerpo; JetBrains Mono, los datos que genera la máquina. */
-  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  /* Manrope cubre display y cuerpo; JetBrains Mono, los datos que genera la máquina. */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
   /**
-   * Color. Cada token tiene un uso único y cerrado; no hay tokens "de apoyo".
-   *
-   *   cta        → CTA de compra y tab activo del nav. Nada más en toda la app.
-   *   marca      → header, riel de fecha, badges informativos.
-   *   urgencia   → solo "Últimas entradas".
-   *   ink        → fondo de app y texto sobre chartreuse.
-   *   surface    → cards y campos.
-   *   surface-alt→ botón deshabilitado y riel de fecha agotada.
+   *   cta         → comprar, isotipo y fecha.
+   *   marca       → fondo de íconos y pasos.
+   *   urgencia    → solo "Últimas entradas".
+   *   ink         → fondo de app y texto sobre cian.
+   *   surface     → cards y campos.
+   *   surface-alt → riel de fecha agotada.
    */
-  --color-cta: #cbff1f;
-  --color-cta-pressed: #b2e30a;
-  --color-marca: #2b34ff;
-  --color-urgencia: #ff5a3c;
-  --color-ink: #0a0a14;
-  --color-surface: #15151f;
-  --color-surface-alt: #1f1f2c;
+  --color-cta: #3de8f5;
+  --color-cta-pressed: #1fcfdd;
+  --color-marca: rgba(255, 255, 255, 0.1);
+  --color-urgencia: #ffc457;
+  --color-ink: #080a10;
+  --color-surface: rgba(255, 255, 255, 0.07);
+  --color-surface-alt: rgba(255, 255, 255, 0.04);
 
-  /* Tinte ultramar de los bloques informativos (credencial, alertas, aviso de Bombo). */
-  --color-marca-tint: rgba(43, 52, 255, 0.14);
-  --color-marca-edge: rgba(154, 160, 255, 0.3);
-  --color-marca-ink: #c3c7ff;
+  /* Tinte cian de los bloques informativos (credencial, alertas, aviso de Bombo). */
+  --color-marca-tint: rgba(61, 232, 245, 0.08);
+  --color-marca-edge: rgba(61, 232, 245, 0.28);
+  --color-marca-ink: #a6f4fa;
 
-  --radius-card: 16px;
-  --radius-block: 20px;
+  --radius-card: 22px;
+  --radius-block: 28px;
 }
 
 :root {
   color-scheme: dark;
-  --background: #0a0a14;
-  --foreground: #ffffff;
-
-  /* Bordes: .10 en cards, .18 en botones delineados. Dos valores, no una escala. */
-  --edge: rgba(255, 255, 255, 0.1);
-  --edge-strong: rgba(255, 255, 255, 0.18);
-
-  /* Padding lateral de pantalla y ritmo vertical de la §5. */
+  --background: #080a10;
+  --foreground: #f4f6fa;
+  --edge: rgba(255, 255, 255, 0.14);
+  --edge-strong: rgba(255, 255, 255, 0.22);
   --gutter: 18px;
 
   /* Alto del nav inferior + safe area, para reservar espacio al final de cada pantalla. */
@@ -78,24 +70,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/**
- * Trama de semitono.
- *
- * Es el gesto de afiche de festival del sistema y reemplaza a la foto cuando no hay flyer.
- * Va **solo sobre ultramar**: sobre negro desaparece y sobre chartreuse ensucia, así que no
- * existe variante para esos dos fondos.
- */
-.trama {
-  background-color: var(--color-marca);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.22) 1.2px, transparent 1.4px);
-  background-size: 7px 7px;
+/** Bloques destacados: vidrio con brillo arriba. */
+.trama,
+.trama-fuerte {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
-/** Variante para superficies chicas (riel de fecha, tiles), donde la trama necesita más punto. */
-.trama-fuerte {
-  background-color: var(--color-marca);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.26) 1.2px, transparent 1.4px);
-  background-size: 7px 7px;
+.trama {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 /**
@@ -106,7 +89,7 @@ body {
  * dice "acá va un flyer" se lee mejor que uno que pretende ser un logo.
  */
 .rayado {
-  background-color: var(--color-surface);
+  background-color: rgba(255, 255, 255, 0.05);
   background-image: repeating-linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.07) 0 6px,
@@ -116,7 +99,7 @@ body {
 
 /** Variante de 7px para superficies grandes (flyer del detalle, hero del destacado). */
 .rayado-lg {
-  background-color: var(--color-surface);
+  background-color: rgba(255, 255, 255, 0.05);
   background-image: repeating-linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.07) 0 7px,
@@ -134,17 +117,26 @@ body {
   text-transform: uppercase;
 }
 
-/** Encabezado de sección en mono: "SÁBADO 31.10", "LO PRÓXIMO CONFIRMADO", "4 RESULTADOS". */
+/** Encabezado de sección. En mobile, mono en mayúsculas; en desktop, título de Manrope. */
 .dato-seccion {
   font-family: var(--font-mono);
-  font-weight: 800;
-  font-size: 11px;
+  font-weight: 700;
+  font-size: 11.5px;
   line-height: 1;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  /* .55 y no .45: a 11px el .45 daba 4,49:1 sobre ink, abajo del 4,5:1 de WCAG AA. Es el piso
-     para cualquier texto gris del sitio; más bajo que eso queda solo para íconos y adornos. */
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@media (min-width: 1024px) {
+  .dato-seccion {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.015em;
+    text-transform: none;
+    color: #fff;
+  }
 }
 
 /**
@@ -153,15 +145,15 @@ body {
  */
 .display {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 0.94;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
   text-transform: uppercase;
 }
 
 /**
  * Lockup del wordmark. El logo *es* la tipografía: "ELECTRO" en Space Grotesk 700 con una
- * regla chartreuse debajo, y "TICKETS" en mono con tracking abierto.
+ * regla cian debajo, y "TICKETS" en mono con tracking abierto.
  */
 .wordmark-electro {
   /* Space Grotesk explícito: el logo no cambia aunque mobile use otra tipografía. */
@@ -184,7 +176,7 @@ body {
  * Foco visible. Sobre fondo casi negro el contorno por defecto del navegador es
  * prácticamente invisible, así que sin esta regla no se puede navegar con teclado.
  *
- * El anillo es **blanco, nunca chartreuse**: el chartreuse significa comprar, y un anillo de
+ * El anillo es **blanco, nunca cian**: el cian significa comprar, y un anillo de
  * foco recorriendo filtros y links lo diluiría. Se dibuja siempre como anillo y nunca como
  * cambio de relleno, para que se distinga del hover a simple vista.
  */
@@ -194,9 +186,9 @@ body {
   border-radius: 8px;
 }
 
-/** El chip activo ya es blanco, así que su anillo va en ultramar para poder verse. */
+/** El chip activo ya es blanco, así que su anillo va en cian para poder verse. */
 .chip-activo:focus-visible {
-  outline-color: var(--color-marca);
+  outline-color: var(--color-cta);
   outline-offset: 2px;
 }
 
@@ -229,98 +221,23 @@ input[type="search"]::-webkit-search-decoration {
   appearance: none;
 }
 
-/* ===================================================================================== *
- * Mobile (hasta 1023px) — sistema **Vidrio**
- *
- * El rediseño vive **solo en mobile**. De 1024px para arriba el sitio sigue siendo Hora Pico,
- * tal cual: por eso los tokens de `@theme` no se tocaron y acá se pisan las mismas variables
- * dentro de un media query. Un componente que usa `bg-cta` es cian en el teléfono y
- * chartreuse en desktop sin saberlo.
- *
- * Regla de color en mobile: **cian = comprar** (y marca: isotipo, fecha). Selección y
- * navegación en blanco; ámbar solo para "Últimas entradas".
- *
- * Rendimiento: el ambiente es un degradado fijo, no un `filter: blur`. El `backdrop-filter`
- * queda solo en las barras (nav y barra de compra), con fallback opaco.
- * ===================================================================================== */
+/* Nada scrollea en horizontal a nivel página: ni una barra, ni un rebote lateral. */
+html,
+body {
+  overflow-x: clip;
+}
 
-@media (max-width: 1023.98px) {
-  :root {
-    --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-    --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-
-    --color-cta: #3de8f5;
-    --color-cta-pressed: #1fcfdd;
-    --color-marca: rgba(255, 255, 255, 0.1);
-    --color-urgencia: #ffc457;
-    --color-ink: #080a10;
-    --color-surface: rgba(255, 255, 255, 0.07);
-    --color-surface-alt: rgba(255, 255, 255, 0.04);
-    --color-marca-tint: rgba(61, 232, 245, 0.08);
-    --color-marca-edge: rgba(61, 232, 245, 0.28);
-    --color-marca-ink: #a6f4fa;
-
-    --radius-card: 22px;
-    --radius-block: 28px;
-
-    --background: #080a10;
-    --foreground: #f4f6fa;
-    --edge: rgba(255, 255, 255, 0.14);
-    --edge-strong: rgba(255, 255, 255, 0.22);
-  }
-
-  /* Nada scrollea en horizontal a nivel página: ni una barra, ni un rebote lateral. */
-  html,
-  body {
-    overflow-x: clip;
-  }
-
-  /* Ambiente: tres manchas de color fijas detrás de todo. Es lo que el vidrio deja ver. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(70% 45% at 0% 8%, rgba(43, 63, 168, 0.42), transparent 70%),
-      radial-gradient(60% 40% at 100% 48%, rgba(106, 44, 122, 0.32), transparent 70%),
-      radial-gradient(70% 45% at 8% 100%, rgba(14, 107, 116, 0.3), transparent 70%);
-  }
-
-  /* Las superficies de Hora Pico pasan a vidrio sin tocar cada pantalla. */
-  .trama,
-  .trama-fuerte {
-    background-color: rgba(255, 255, 255, 0.08);
-    background-image: none;
-  }
-
-  .trama {
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  }
-
-  .rayado,
-  .rayado-lg {
-    background-color: rgba(255, 255, 255, 0.05);
-  }
-
-  .dato-seccion {
-    font-weight: 700;
-    font-size: 11.5px;
-    letter-spacing: 0.12em;
-    color: rgba(255, 255, 255, 0.72);
-  }
-
-  .display {
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.04;
-  }
-
-  .chip-activo:focus-visible {
-    outline-color: var(--color-cta);
-  }
+/* Ambiente: tres manchas de color fijas detrás de todo. Es lo que el vidrio deja ver. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 45% at 0% 8%, rgba(43, 63, 168, 0.42), transparent 70%),
+    radial-gradient(60% 40% at 100% 48%, rgba(106, 44, 122, 0.32), transparent 70%),
+    radial-gradient(70% 45% at 8% 100%, rgba(14, 107, 116, 0.3), transparent 70%);
 }
 
 /** Vidrio de card: translúcido, borde fino y un brillo arriba. Sin blur. */
@@ -389,11 +306,10 @@ input[type="search"]::-webkit-search-decoration {
 }
 
 /* ===================================================================================== *
- * Desktop (§10 del PRD)
+ * Desktop (desde 1024px) — **Cartelera**
  *
- * Es **reflow de layout, no rediseño**: no entra ni un token nuevo. Los mismos colores, la
- * misma escala tipográfica, el mismo sprite de 23 glifos y los mismos componentes base.
- * Lo único que cambia es dónde se paran las cosas y qué pasa cuando hay un mouse.
+ * Mismos tokens que mobile. Lo propio de desktop es la tira de flyers, la pared por mes y el
+ * ambiente teñido por el flyer. Los cortes son 1024, 1280 y 1440.
  * ===================================================================================== */
 
 /**
@@ -449,6 +365,15 @@ input[type="search"]::-webkit-search-decoration {
   }
 }
 
+/* Un margen adentro de otro no suma. `lg:px-0` no alcanza: `.gutter` vive fuera de las capas de
+   Tailwind y le gana. */
+@media (min-width: 1024px) {
+  .gutter-lg .gutter {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
 /**
  * Rango 768–1023: no tiene diseño propio y no lo va a tener.
  *
@@ -463,158 +388,288 @@ input[type="search"]::-webkit-search-decoration {
   }
 }
 
-/**
- * Fecha destacada de la home.
- *
- * El flyer va a 400px (460 a 1440), que con la relación 4:5 son 500 y 575px de alto.
- *
- * El PRD pide además que el CTA entre en el primer viewport a 1280×800, y esas dos cosas no
- * entran juntas: con el header de 76px y el hero arriba, el botón termina 22px abajo del
- * pliegue. Se resuelve **por alto de ventana**, con el mismo criterio que la §10 usa para
- * liberar la columna sticky del detalle: en pantallas altas el flyer va al tamaño
- * especificado, y en las bajas se achica hasta que el CTA vuelve a entrar. Entre perder
- * 60px de flyer y perder de vista el único punto de conversión de la pantalla, se pierde
- * flyer.
- */
+/** Header: transparente arriba de todo; el velo aparece al empezar a scrollear. */
+.header-desktop::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(rgba(8, 10, 16, 0.94) 45%, transparent);
+}
+
+@supports (animation-timeline: scroll()) {
+  .header-desktop::before {
+    animation: velo-header linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 140px;
+  }
+}
+
+@keyframes velo-header {
+  from {
+    opacity: 0;
+  }
+}
+
+/** Ambiente teñido por el flyer. Va por encima de las manchas de `body::before`. */
+.ambiente {
+  display: none;
+}
+
 @media (min-width: 1024px) {
-  .destacada {
-    grid-template-columns: 400px minmax(0, 1fr);
+  .ambiente {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1000px;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--color-ink);
+    -webkit-mask-image: linear-gradient(#000 45%, transparent);
+    mask-image: linear-gradient(#000 45%, transparent);
+  }
+
+  /* El brillo a .33 mantiene el texto por encima de 4,5:1 aun con un flyer amarillo pleno. */
+  .ambiente-img {
+    object-fit: cover;
+    transform: scale(1.25);
+    filter: blur(70px) saturate(1.2) brightness(0.33);
+  }
+
+  .ambiente-entra {
+    animation: ambiente-entra 500ms ease both;
   }
 }
 
-@media (min-width: 1024px) and (max-height: 860px) {
-  .destacada {
-    grid-template-columns: 340px minmax(0, 1fr);
+@keyframes ambiente-entra {
+  from {
+    opacity: 0;
   }
 }
 
-@media (min-width: 1440px) {
-  .destacada {
-    grid-template-columns: 460px minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 1440px) and (max-height: 940px) {
-  .destacada {
-    grid-template-columns: 400px minmax(0, 1fr);
-  }
-}
-
-/* ---------------------------------------------------------------------------------- *
- * Layouts de desktop
- *
- * Los tres cortes del sistema son 1024, 1280 y 1440. Los dos primeros son `lg` y `xl` de
- * Tailwind; **el de 1440 se escribe a mano, acá**.
- *
- * El motivo es concreto: Tailwind v4 ordena las variantes de breakpoint por nombre, no por
- * valor, así que un `--breakpoint-3xl` custom emite sus reglas *antes* que las de `lg`. A
- * 1440 las dos condiciones se cumplen y ganaba la de 1024 por orden de aparición, con lo
- * cual el ancho de 1440 nunca llegaba a aplicarse. Estas clases viven fuera de las capas de
- * Tailwind, así que ganan siempre y el orden deja de importar.
- *
- * Además se leen mejor: `grilla-cards` dice qué es, y una cadena de seis variantes no.
- * ---------------------------------------------------------------------------------- */
-
-/** Grilla de cards: 2 columnas a 1024, 3 a 1280, 4 a 1440. */
+/** Tira de flyers de la home. El alto sale de la ventana: el botón de compra siempre entra. */
 @media (min-width: 1024px) {
-  .grilla-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+  .tira {
+    --alto: clamp(340px, calc(100vh - 376px), 560px);
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 44px;
+    padding: 4px 44px 8px;
+    scrollbar-width: none;
+  }
+
+  .tira::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tira > li {
+    display: flex;
+    flex: none;
+    height: var(--alto);
+    scroll-snap-align: start;
+    border-radius: 22px;
+    overflow: hidden;
+  }
+
+  .tira-flyer {
+    position: relative;
+    display: block;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  .tira-flyer:focus-visible {
+    outline-offset: -5px;
+    border-radius: 22px;
+  }
+
+  /* El anillo se dibuja sobre el flyer, no debajo. */
+  .tira-flyer:focus-visible > * {
+    z-index: -1;
+  }
+
+  .tira-cerrado::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 10, 16, 0.34);
+    transition: opacity 200ms ease;
+  }
+
+  .tira-datos {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 330px;
+    padding: 22px;
+    background: rgba(14, 17, 26, 0.78);
+  }
+
+  .tira-datos[hidden] {
+    display: none;
+  }
+
+  .tira-datos > * {
+    flex-shrink: 0;
+  }
+
+  /* Columna que envuelve: el párrafo que no entra entero pasa a una segunda columna, fuera de
+     la vista. El `::before` hace falta porque el primer ítem nunca envuelve. */
+  .tira-datos > .tira-extra {
+    display: flex;
+    flex: 1 1 0;
+    flex-flow: column wrap;
+    align-content: flex-start;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .tira-extra::before {
+    content: "";
+    width: 100%;
+    height: 1px;
+  }
+
+  .tira-extra > p {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .tira {
+    --alto: clamp(340px, calc(100vh - 416px), 560px);
   }
 }
 
 @media (min-width: 1280px) {
-  .grilla-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .tira-datos {
+    width: 372px;
+    padding: 28px;
   }
 }
 
 @media (min-width: 1440px) {
-  .grilla-cards {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 28px;
+  .tira {
+    scroll-padding-inline: 60px;
+    padding-inline: 60px;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 820px) {
+  .tira-datos {
+    padding-block: 18px;
+  }
+
+  .tira .tira-titulo {
+    margin-top: 10px;
+    font-size: 30px;
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (hover: hover) {
+  .tira-cerrado:hover::after {
+    opacity: 0;
   }
 }
 
 /**
- * Próximas fechas del finde vacío: una sola fila a todo el ancho. Son hasta cinco
- * (`PROXIMAS_FECHAS` en `app/page.tsx`), así que a 1440 entran todas sin una huérfana abajo.
+ * Pared de flyers. Cada card crece según la proporción de su flyer (`--ar`, ancho/alto), así que
+ * todos los de una fila quedan con el mismo alto, enteros. El `::after` se queda con lo que sobra
+ * en la última fila, para que un flyer solo no se estire a todo el ancho.
  */
 @media (min-width: 1024px) {
-  .grilla-proximas {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
+  .muro {
+    --alto-fila: 236px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 36px 20px;
+  }
+
+  .muro::after {
+    content: "";
+    flex: 999 0 0;
+  }
+
+  .muro > * {
+    flex: var(--ar) 0 calc(var(--ar) * var(--alto-fila));
+    max-width: calc(var(--ar) * var(--alto-fila) * 1.32);
+    min-width: 0;
   }
 }
 
 @media (min-width: 1280px) {
-  .grilla-proximas {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .muro {
+    --alto-fila: 250px;
   }
 }
 
 @media (min-width: 1440px) {
-  .grilla-proximas {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+  .muro {
+    --alto-fila: 264px;
   }
 }
 
-/**
- * Grilla de cards con sidebar al lado. Se queda en 3 columnas a 1440: los 280px del sidebar
- * se comen el ancho que haría falta para una cuarta, y una cuarta columna espachurrada se
- * lee peor que tres cómodas.
- */
-@media (min-width: 1024px) {
-  .grilla-cards-con-sidebar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-  }
+/** Selector nativo con la forma de los chips. */
+.selector {
+  /* Donde está soportado, mide lo que dice la opción elegida y no la más larga. */
+  field-sizing: content;
+  max-width: 220px;
+  text-overflow: ellipsis;
+  height: 40px;
+  padding: 0 36px 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  appearance: none;
+  background: #12151d
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' stroke='%23f4f6fa' stroke-width='2' fill='none'/%3E%3C/svg%3E")
+    no-repeat right 15px center;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-@media (min-width: 1280px) {
-  .grilla-cards-con-sidebar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.selector-activo,
+.selector:hover {
+  border-color: #fff;
 }
 
-@media (min-width: 1440px) {
-  .grilla-cards-con-sidebar {
-    gap: 28px;
-  }
-}
-
-/** Listado: sidebar de filtros + grilla. */
-@media (min-width: 1024px) {
-  .col-listado {
-    display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    align-items: start;
-    gap: 36px;
-  }
-}
-
-@media (min-width: 1440px) {
-  .col-listado {
-    grid-template-columns: 280px minmax(0, 1fr);
-  }
-}
-
-/** Detalle: columna sticky del flyer + contenido. De acá salen los 400 y 470px del CTA. */
+/** Detalle: flyer + contenido. La primera columna mide lo que mide el flyer. */
 @media (min-width: 1024px) {
   .col-detalle {
     display: grid;
-    grid-template-columns: 470px minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
-    gap: 40px;
+    gap: 48px;
+  }
+
+  /* `--fr-d` (alto/ancho) la pone `FlyerFrame` en este mismo elemento. */
+  .flyer-detalle {
+    width: min(42vw, calc(clamp(400px, 100vh - 230px, 640px) / var(--fr-d, 1.25)));
   }
 }
 
-@media (min-width: 1440px) {
+@media (min-width: 1280px) {
   .col-detalle {
-    grid-template-columns: 540px minmax(0, 1fr);
+    gap: 64px;
+  }
+}
+
+/** Páginas de texto: ancho de lectura, alineadas al margen. */
+@media (min-width: 1024px) {
+  .lectura {
+    width: 100%;
+    max-width: 800px;
+  }
+
+  .lectura :is(p, li) {
+    font-size: 15px;
   }
 }
 
@@ -650,31 +705,31 @@ input[type="search"]::-webkit-search-decoration {
   }
 }
 
-/** Titular del hero: 60px a 1024 y 68px a 1440. */
+/** Titular de la home. */
 @media (min-width: 1024px) {
   .titular-hero {
-    font-size: 60px;
+    font-size: 44px;
+    line-height: 1.04;
   }
 }
 
 @media (min-width: 1440px) {
   .titular-hero {
-    font-size: 68px;
+    font-size: 52px;
   }
 }
 
-/** Título del detalle: 66px a 1024 y 76px a 1440. */
+/** Título del detalle. El largo baja un paso para no pasar de tres líneas. */
 @media (min-width: 1024px) {
   .titular-detalle {
-    font-size: 66px;
-    line-height: 0.9;
-    letter-spacing: -0.05em;
+    font-size: clamp(44px, 4.9vw, 76px);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    overflow-wrap: break-word;
   }
-}
 
-@media (min-width: 1440px) {
-  .titular-detalle {
-    font-size: 76px;
+  .titular-detalle-largo {
+    font-size: clamp(38px, 3.7vw, 56px);
   }
 }
 
@@ -685,10 +740,10 @@ input[type="search"]::-webkit-search-decoration {
  * elementos "pegados" en estado hover después de tocarlos. El foco, en cambio, aplica en
  * todo ancho: se navega con teclado también en un celular con teclado conectado.
  *
- * Regla que gobierna toda esta sección: **el hover nunca introduce chartreuse donde no lo
+ * Regla que gobierna toda esta sección: **el hover nunca introduce cian donde no lo
  * había.** Una card de Mis entradas, que no lleva a comprar, no gana borde ni fondo
- * chartreuse al pasar el mouse. Lo único que se pone chartreuse al hacer hover es lo que ya
- * era chartreuse en reposo.
+ * cian al pasar el mouse. Lo único que se pone cian al hacer hover es lo que ya
+ * era cian en reposo.
  * ---------------------------------------------------------------------------------- */
 
 /** Transición única de todo el sistema. Nada dura más que esto. */
@@ -723,13 +778,14 @@ input[type="search"]::-webkit-search-decoration {
   }
 }
 
-/**
- * Card de grilla. El borde sube de .10 a .18 y el flyer hace un zoom mínimo dentro de su
- * propio recorte. El CTA compacto de adentro tiene su hover propio y no lo pisa el de la card.
- */
+/** Card de la pared: el flyer hace un zoom mínimo dentro de su propio recorte. */
 @media (hover: hover) {
   .card-hov:hover {
     border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .card-flyer {
+    transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .card-hov:hover .card-flyer {
@@ -813,48 +869,14 @@ input[type="search"]::-webkit-search-decoration {
 /* ---------------------------------------------------------------------------------- *
  * Sticky
  *
- * Solo tres cosas son sticky en todo el sistema, más el header, que es fijo en las 9
- * pantallas. Nada más se pega.
+ * Solo dos cosas son sticky, más el header: la columna del flyer y la barra de Buscar.
  * ---------------------------------------------------------------------------------- */
 
-/** Sidebar de filtros del listado y columna izquierda del detalle. 76px de header + 24 de aire. */
+/** Columna del flyer en el detalle. 88px de header + 16 de aire. */
 @media (min-width: 1024px) {
   .sticky-col {
     position: sticky;
-    top: 100px;
-  }
-
-  /**
-   * El sidebar de filtros sí puede scrollear por dentro: es una lista de chips y recortarla
-   * no pierde ninguna acción crítica.
-   */
-  .sticky-filtros {
-    max-height: calc(100vh - 124px);
-    overflow-y: auto;
-  }
-}
-
-/**
- * La columna del detalle **no** puede recortarse: adentro va el único punto de conversión de
- * la pantalla. Si el viewport es más bajo que la columna (1280×720 y parecidos), se libera el
- * sticky y la columna scrollea con la página. Antes recortar el CTA, preferimos perder el
- * pegado.
- *
- * Los umbrales salen del alto real de la columna: el flyer va a su medida pero con tope
- * 4:5 en desktop (`FlyerFrame`), así que sobre 470px mide como mucho 587px, más los botones,
- * el CTA, la línea de link oficial y "Consultar por mesas VIP"; a 1440 el flyer es de 540px y
- * la columna crece. Cuenta: alto de la columna + 100 de `top` + 24 de aire. Medido con el
- * botón de mesas VIP (PR #39): 805px a 1280 y 892px a 1440. Antes eran 860 y 950.
- */
-@media (min-width: 1024px) and (max-height: 928.98px) {
-  .sticky-detalle {
-    position: static;
-  }
-}
-
-@media (min-width: 1440px) and (max-height: 1015.98px) {
-  .sticky-detalle {
-    position: static;
+    top: 104px;
   }
 }
 

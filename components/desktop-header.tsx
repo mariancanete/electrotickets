@@ -1,54 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Wordmark } from "@/components/app-header";
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
 
-const destinos = [
-  // `/index` es como llega la home cuando se prerenderiza: sin contemplarlo, Agenda quedaba
-  // apagada justo en la página más visitada.
+const destinos: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
+  // `/index` es como llega la home cuando se prerenderiza.
+  { href: "/", label: "Inicio", icon: "home", match: (p) => p === "/" || p === "/index" },
   {
-    href: "/",
+    href: "/eventos",
     label: "Agenda",
-    match: (p: string) => p === "/" || p === "/index" || p.startsWith("/eventos")
+    icon: "cal",
+    match: (p) => ["/eventos", "/destacados", "/artistas", "/venues"].some((base) => p.startsWith(base))
   },
-  { href: "/buscar", label: "Buscar", match: (p: string) => p.startsWith("/buscar") },
-  { href: "/mis-entradas", label: "Mis entradas", match: (p: string) => p.startsWith("/mis-entradas") },
-  { href: "/preguntas-frecuentes", label: "Ayuda", match: (p: string) => p.startsWith("/preguntas-frecuentes") }
+  { href: "/mis-entradas", label: "Mis entradas", icon: "ticket", match: (p) => p.startsWith("/mis-entradas") },
+  { href: "/preguntas-frecuentes", label: "Ayuda", icon: "chat", match: (p) => p.startsWith("/preguntas-frecuentes") }
 ];
 
 /**
- * Header superior de desktop — 76px, a partir de 1024px.
+ * Header de desktop — 88px, a partir de 1024px. Es la barra de vidrio de mobile llevada arriba:
+ * mismos íconos y misma selección en blanco. Debajo de 1024 está `BottomNav`, nunca los dos.
  *
- * Es el mismo contenido que la barra inferior de mobile, en el mismo orden: Agenda, Buscar,
- * Mis entradas, Ayuda. **La transición ocurre exactamente en 1024px y no hay estado
- * intermedio**: o está la barra abajo o está el header arriba, nunca los dos.
- *
- * Se implementa con `sticky top-0` y no con `fixed`. Para una barra pegada al borde superior
- * el resultado visual es idéntico, pero `sticky` ocupa su lugar en el flujo, así que ninguna
- * pantalla necesita compensar 76px de padding para no quedar tapada — y ese padding, si se
- * olvida en una sola pantalla, se nota enseguida.
- *
- * El destino activo usa chartreuse con subrayado de 2px. Es la excepción que ya declara la
- * tabla de color de la §2 ("CTA de compra y tab activo del nav"), la misma que en mobile.
+ * `sticky` y no `fixed`: ocupa su lugar en el flujo y ninguna pantalla compensa su alto. El velo
+ * de `.header-desktop` aparece al scrollear, para que el logo se lea sobre los flyers.
  */
 export function DesktopHeader() {
   const pathname = usePathname() || "/";
+  const router = useRouter();
 
-  // En Buscar el campo del header se omite: el de la pantalla lo reemplaza y tener dos
-  // campos de búsqueda en la misma vista es una pregunta que el usuario no debería hacerse.
+  // En Buscar el campo es el de la pantalla: dos en la misma vista sería uno de más.
   const enBuscar = pathname.startsWith("/buscar");
 
-  // Ayuda es la única pantalla sin chartreuse propio. Su tab activo sigue el sistema y usa
-  // chartreuse igual que los demás: el header es cromo de la app, no contenido de la pantalla.
   return (
-    <header className="sticky top-0 z-50 hidden h-[76px] flex-none items-center justify-between gap-7 border-b border-white/10 bg-ink lg:flex gutter-lg">
-      <Link href="/" aria-label="ElectroTickets, ir a la agenda" className="w-[240px]">
+    <header className="header-desktop gutter-lg sticky top-0 z-50 hidden h-[88px] flex-none grid-cols-[1fr_auto_1fr] items-center gap-5 lg:grid">
+      <Link href="/" aria-label="ElectroTickets, inicio" className="justify-self-start">
         <Wordmark size="md" />
       </Link>
 
-      <nav aria-label="Navegación principal" className="flex items-center gap-[30px]">
+      <nav aria-label="Navegación principal" className="vidrio-barra flex rounded-full p-[5px]">
         {destinos.map((destino) => {
           const activo = destino.match(pathname);
 
@@ -57,30 +47,45 @@ export function DesktopHeader() {
               key={destino.href}
               href={destino.href}
               aria-current={activo ? "page" : undefined}
-              className={`nav-link t150 flex flex-col items-center gap-[7px] text-[14px] leading-none ${
-                activo ? "font-bold text-cta" : "font-medium text-white/60"
+              className={`nav-link t150 flex h-[42px] items-center gap-2 whitespace-nowrap rounded-full px-[11px] text-[14.5px] font-bold leading-none xl:px-[17px] ${
+                activo ? "bg-white/[0.16] text-white" : "text-white/80"
               }`}
             >
+              <Icon name={destino.icon} size={17} />
               {destino.label}
-              <span className={`h-[2px] w-full ${activo ? "bg-cta" : "bg-transparent"}`} />
             </Link>
           );
         })}
       </nav>
 
-      {/* Sin campana: llevaba a Preguntas frecuentes, lo mismo que "Ayuda" dos lugares antes.
-          El ancho fijo es el del logo, para que la navegación quede centrada de verdad. */}
-      <div className="flex w-[240px] items-center justify-end">
-        {enBuscar ? null : (
-          <Link
-            href="/buscar"
-            className="btn-out t150 flex h-[42px] w-[240px] items-center gap-[10px] rounded-full border border-white/[0.18] bg-black/30 px-4"
+      {enBuscar ? null : (
+        <search className="justify-self-end">
+          {/* Con `action` y `name`, buscar funciona también antes de que cargue el JS. */}
+          <form
+            action="/buscar"
+            method="get"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
+              router.push(q ? `/buscar?q=${encodeURIComponent(q)}` : "/buscar");
+            }}
+            className="vidrio-barra t150 flex h-11 w-[190px] items-center gap-[9px] rounded-full px-4 focus-within:!border-white xl:w-[240px]"
           >
-            <Icon name="search" size={17} className="text-white/[0.48]" />
-            <span className="text-[13.5px] leading-none text-white/55">Buscar artista o club</span>
-          </Link>
-        )}
-      </div>
+            <Icon name="search" size={16} />
+            <input
+              type="search"
+              name="q"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-label="Buscar artista o club"
+              placeholder="Artista o club"
+              className="w-full min-w-0 bg-transparent text-[14px] font-semibold outline-none placeholder:text-white/65"
+            />
+          </form>
+        </search>
+      )}
     </header>
   );
 }

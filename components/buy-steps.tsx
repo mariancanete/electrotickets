@@ -36,7 +36,7 @@ export function BuySteps({ variant = "franja", className = "" }: { variant?: "fr
   return (
     <ol
       aria-label="Cómo comprás"
-      className={`flex items-center justify-center gap-2 text-[12px] font-bold leading-none text-white lg:text-[12.5px] ${className}`}
+      className={`flex items-center justify-center gap-2 text-[12px] font-bold leading-none text-white lg:text-[13px] ${className}`}
     >
       <li className="flex items-center gap-[6px]">
         <Icon name="card" size={15} className="text-cta" />

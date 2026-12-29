@@ -8,6 +8,7 @@ import { WhatsappLink } from "@/components/whatsapp-link";
 import { credentials } from "@/lib/credentials";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { buildGeneralWhatsappMessage, whatsappUrlOrGroup } from "@/lib/whatsapp";
+import { DesktopFooter } from "@/components/desktop-footer";
 import { DesktopHeader } from "@/components/desktop-header";
 
 /**
@@ -66,10 +67,10 @@ const weDont = [
 ];
 
 /**
- * Página de confianza, en el sistema Hora Pico.
+ * Página de confianza,.
  *
- * **Cero chartreuse**, igual que Ayuda: acá no se compra, se decide si confiar. El único
- * acento es el bloque ultramar de la credencial, y los dos botones de WhatsApp van
+ * **Cero cian**, igual que Ayuda: acá no se compra, se decide si confiar. El único
+ * acento es el bloque de vidrio de la credencial, y los dos botones de WhatsApp van
  * delineados porque WhatsApp es siempre secundario.
  */
 export default function AboutPage() {
@@ -79,10 +80,10 @@ export default function AboutPage() {
   return (
     <>
       <DesktopHeader />
-      <main className="flex min-h-screen flex-col pt-2">
+      <main className="flex min-h-screen flex-col pt-2 lg:min-h-0 lg:pt-0">
         <ScreenHeader title="Quiénes somos" backHref="/" />
 
-        <div className="flex flex-col gap-5 px-[18px]">
+        <div className="gutter lectura flex flex-col gap-5">
           <div>
             <h2 className="text-[24px] font-bold leading-[1.15] tracking-[-0.03em]">
               Una agenda de electrónica con asistencia real
@@ -209,6 +210,7 @@ export default function AboutPage() {
 
         <NavSpacer />
       </main>
+      <DesktopFooter />
       <BottomNav />
     </>
   );

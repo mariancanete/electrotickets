@@ -59,12 +59,12 @@ export function EventBrowser({
     genero: searchParams.get("genero") || "",
     zona: searchParams.get("zona") || "",
     cuando: searchParams.get("cuando") || "",
+    mes: searchParams.get("mes") || "",
     dia: searchParams.get("dia") || "",
     horario: searchParams.get("horario") || ""
   }));
 
-  // En desktop "Más filtros" despliega los mismos grupos del sidebar del listado, en línea:
-  // no es un set propio ni un drawer, es el mismo set.
+  // En desktop "Más filtros" despliega la noche y el horario, en línea.
   const [masFiltros, setMasFiltros] = useState(false);
 
   const genres = useMemo(() => getGenres(events), [events]);
@@ -115,7 +115,7 @@ export function EventBrowser({
        * Barra superior. En desktop queda pegada al header con el mismo fondo ink y su borde,
        * para poder cambiar la query sin volver arriba después de scrollear resultados.
        */}
-      <div className="contents lg:sticky lg:top-[76px] lg:z-30 lg:flex lg:flex-col lg:gap-[18px] lg:border-b lg:border-white/10 lg:bg-ink gutter-lg lg:pb-7 lg:pt-7">
+      <div className="contents lg:sticky lg:top-[88px] lg:z-30 lg:flex lg:flex-col lg:gap-[18px] lg:border-b lg:border-white/10 lg:bg-ink/90 lg:backdrop-blur-xl gutter-lg lg:pb-6 lg:pt-2">
         <div className="gutter flex flex-none items-center gap-[14px] pb-3 lg:px-0 lg:pb-0">
           {/* `<search>` + `<form>`: el campo queda identificado como búsqueda y la tecla
               "Buscar" del teclado del celular cierra el teclado en vez de no hacer nada. El
@@ -173,7 +173,7 @@ export function EventBrowser({
           </button>
         </div>
 
-        {/* Género. El chip activo usa blanco, nunca chartreuse: filtrar no es comprar. */}
+        {/* Género. El chip activo usa blanco, nunca cian: filtrar no es comprar. */}
         {genres.length ? (
           <div className="chips-scroll gutter flex flex-none gap-2 pb-3 lg:flex-wrap lg:gap-[9px] lg:px-0 lg:pb-0">
             {genres.map((genre) => (
@@ -246,7 +246,7 @@ export function EventBrowser({
       {results.length ? (
         <div className="gutter flex flex-col gap-3 pt-[14px] lg:gap-5 lg:pb-[46px] lg:pt-[26px]">
           <div className="flex items-center gap-[10px] lg:gap-[14px]">
-            <h2 className="dato-seccion lg:!text-[11.5px]">
+            <h2 className="dato-seccion">
               {results.length} {results.length === 1 ? "resultado" : "resultados"}
               {filters.q.trim() ? (
                 <span className="hidden lg:inline"> para «{filters.q.trim()}»</span>
@@ -270,7 +270,7 @@ export function EventBrowser({
             ))}
           </div>
 
-          <div className="grilla-cards hidden">
+          <div className="muro hidden">
             {results.map((event, index) => (
               <GridCard key={event.id} event={event} placement="listado_card" priority={index === 0} />
             ))}
@@ -293,7 +293,7 @@ export function EventBrowser({
 function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="dato-seccion !text-[10.5px]">{titulo}</h3>
+      <h3 className="dato-seccion !text-[15px]">{titulo}</h3>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
@@ -307,7 +307,7 @@ function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode
  * a la vista —el usuario tiene que poder ver qué filtró— y debajo aparecen las fechas del
  * finde con su grilla normal.
  *
- * **Cero chartreuse en el bloque de vacío**: el único chartreuse de la pantalla son los CTA
+ * **Cero cian en el bloque de vacío**: el único cian de la pantalla son los CTA
  * de las cards del finde. Si tampoco hay fechas del finde, queda el punteado más el bloque
  * de WhatsApp; nunca una pantalla con solo el mensaje.
  */
@@ -346,10 +346,10 @@ function SinResultados({
       {weekendEvents.length ? (
         <div className="hidden flex-col gap-5 lg:flex">
           <div className="flex items-center gap-[14px]">
-            <h3 className="dato-seccion !text-[11.5px]">Este finde</h3>
+            <h3 className="dato-seccion">Este finde</h3>
             <span className="h-px flex-1 bg-white/10" />
           </div>
-          <div className="grilla-cards">
+          <div className="muro">
             {weekendEvents.map((event) => (
               <GridCard key={event.id} event={event} placement="vacio_proxima" />
             ))}
