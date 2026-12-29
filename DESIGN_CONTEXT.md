@@ -524,9 +524,10 @@ con un dato real.**
 
 ### Admin
 
-`app/admin/page.tsx` + `components/admin-dashboard.tsx` (565+ líneas, client component).
-Incluye el panel de Conversión con filtro Vigentes/Finalizados/Todos.
-**El admin no es parte del rediseño visual** — es herramienta interna.
+`app/admin/` + `components/admin/`. Rediseñado en diciembre de 2026 como **Cartelera**: tema
+claro propio (`app/admin/admin.css`, todo bajo `.adm`), próximas fechas en grilla de flyers,
+pasadas en tabla y formulario a página completa con la `GridCard` real como vista previa.
+El panel de Conversión (clics y ventas) se quitó a pedido del dueño.
 
 ---
 
@@ -658,7 +659,7 @@ Incluye el panel de Conversión con filtro Vigentes/Finalizados/Todos.
 
 - **El panel guardaba ciudad y provincia al revés.** Los valores por defecto "Buenos Aires" /
   "CABA" estaban invertidos en el formulario, en la edición, al elegir un venue y en las
-  APIs (`components/admin-dashboard.tsx`, `app/api/admin/events`, `app/api/admin/catalog`).
+  APIs (`components/admin/`, `app/api/admin/events`, `app/api/admin/catalog`).
   Cambiar el default de la columna en Supabase no alcanzaba: el panel siempre manda su
   propio valor. Ahora: ciudad "CABA", provincia "Buenos Aires".
   `supabase/07-city-province.sql` arregla los defaults de columna y da vuelta las filas

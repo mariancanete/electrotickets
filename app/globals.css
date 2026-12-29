@@ -229,37 +229,6 @@ input[type="search"]::-webkit-search-decoration {
   appearance: none;
 }
 
-/* Campos del panel de administración, que no entra en el rediseño. */
-.input {
-  width: 100%;
-  border-radius: 12px;
-  border: 1px solid var(--edge);
-  background: rgba(0, 0, 0, 0.28);
-  padding: 0.78rem 0.95rem;
-  outline: none;
-  color: white;
-  font-family: var(--font-sans);
-}
-
-.input:focus-visible {
-  border-color: var(--edge-strong);
-}
-
-.input option {
-  background: #0a0a14;
-  color: white;
-}
-
-/**
- * Superficie de tarjeta heredada. La siguen usando las páginas que el rediseño no cubre
- * (`/quienes-somos`, `/contacto`, `/privacidad`, `/destacados`, `/admin`), que heredan los
- * tokens nuevos pero conservan su layout.
- */
-.glass {
-  border: 1px solid var(--edge);
-  background: rgba(255, 255, 255, 0.055);
-}
-
 /* ===================================================================================== *
  * Mobile (hasta 1023px) — sistema **Vidrio**
  *
@@ -347,11 +316,6 @@ input[type="search"]::-webkit-search-decoration {
     font-weight: 800;
     letter-spacing: -0.025em;
     line-height: 1.04;
-  }
-
-  .glass {
-    background: rgba(255, 255, 255, 0.07);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   }
 
   .chip-activo:focus-visible {

@@ -139,7 +139,7 @@ se pueden correr más de una vez sin romper nada.
    índice único para que no vuelvan a entrar.
 
 Hasta que se ejecute la primera, el sitio sigue funcionando: `/go/[slug]` cae automáticamente
-al contador anterior (`increment_event_clicks`) y el panel muestra un aviso.
+al contador anterior (`increment_event_clicks`).
 
 ## Medición
 
@@ -153,8 +153,8 @@ verlo por su cuenta. Por eso se registra en dos lugares:
 Todos los CTA hacia `/go` mandan un `placement` (`hero`, `home_agenda`, `event_detail`,
 `sticky_mobile`, `related`, …) y todos los CTA de WhatsApp mandan un `wa_source`.
 
-Bombo no expone API ni webhook. Las ventas se cargan a mano desde `/admin` (por evento y por
-día, tal como las reporta Bombo) y el panel calcula la tasa clic→venta.
+Bombo no expone API ni webhook. El panel ya no muestra clics ni carga ventas: los clics se
+siguen guardando en `event_clicks` y se consultan desde Supabase.
 
 ### Variables de entorno a verificar en Vercel
 
