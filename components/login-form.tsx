@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { TicketMark } from "@/components/admin/ticket-mark";
 
 /**
  * Textos de error del login. El servidor devuelve solo un `code`; el texto se elige acá, sin
@@ -51,12 +52,15 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="glass mx-auto max-w-md rounded-[20px] p-6">
-      <h1 className="text-3xl font-black">Admin ElectroTickets</h1>
-      <p className="mt-2 text-sm text-white/62">Entrá para cargar fechas desde tu celular o PC.</p>
+    <form onSubmit={handleSubmit}>
+      <span className="adm-logo">
+        <TicketMark />
+        ElectroTickets
+      </span>
+      <h1>Entrar al panel</h1>
       {/* `for`/`id`, `name` y `autocomplete="current-password"`: así el gestor de contraseñas
           del celular ofrece guardarla y la completa la próxima vez. */}
-      <label htmlFor="admin-password" className="mt-6 block text-sm font-semibold text-white/78">
+      <label htmlFor="admin-password" className="adm-label">
         Contraseña
       </label>
       <input
@@ -69,21 +73,15 @@ export function LoginForm() {
         onChange={(event) => setPassword(event.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "admin-login-error" : undefined}
-        className="mt-2 w-full rounded-[12px] border border-white/10 bg-black/35 px-4 py-3 outline-none focus:border-white/35"
-        placeholder="Tu contraseña admin"
         required
       />
       {error ? (
-        <p id="admin-login-error" role="alert" className="mt-3 text-sm text-red-300">
+        <p id="admin-login-error" role="alert" className="adm-error mt-2">
           {error}
         </p>
       ) : null}
-      <button
-        type="submit"
-        disabled={loading}
-        className="mt-6 w-full rounded-full bg-white px-5 py-3 text-sm font-black text-black transition hover:bg-white/85 disabled:opacity-50"
-      >
-        {loading ? "Entrando..." : "Ingresar"}
+      <button type="submit" disabled={loading} className="adm-btn adm-btn-primary">
+        {loading ? "Entrando…" : "Entrar"}
       </button>
     </form>
   );

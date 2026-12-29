@@ -76,8 +76,9 @@ The admin route must not be visible in public navigation.
   twice: `track("click_buy")` client-side before navigating, and a row in `event_clicks`
   server-side.
 - Every WhatsApp CTA must carry a `WhatsappSource`.
-- Sales from Bombo are loaded by hand in `/admin` (`event_sales`, per event and per day).
-  That is the only way to compute the click→sale rate.
+- `/admin` no longer shows clicks or sales (removed on the owner's request, December 2026).
+  Clicks keep being recorded in `event_clicks`; `event_sales`, `lib/analytics-server.ts` and
+  `/api/admin/sales` still exist but nothing in the UI uses them.
 
 ## SEO rules
 
@@ -106,6 +107,11 @@ The admin route must not be visible in public navigation.
 ## Admin rules
 
 - Keep event creation simple.
+- The panel ("Cartelera") has its own light look: styles in `app/admin/admin.css` (`adm-`
+  prefix, scoped to `.adm`), components in `components/admin/`. Do not reuse public tokens there.
+- `PUT /api/admin/events` overwrites every column: the form must send back `end_at` and
+  `sort_order` even though it does not edit them.
+- Dates in the form are always Argentina time, whatever the device time zone.
 - The event form has an optional `Descripción` field. Empty = the page builds its own text.
   A hand-written description is the unique content that separates the page from the rest.
 - City and province: `province` = "Buenos Aires", `city` = "CABA", "Mar del Plata"…

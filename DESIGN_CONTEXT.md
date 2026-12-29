@@ -524,9 +524,10 @@ con un dato real.**
 
 ### Admin
 
-`app/admin/page.tsx` + `components/admin-dashboard.tsx` (565+ líneas, client component).
-Incluye el panel de Conversión con filtro Vigentes/Finalizados/Todos.
-**El admin no es parte del rediseño visual** — es herramienta interna.
+`app/admin/` + `components/admin/`. Rediseñado en diciembre de 2026 como **Cartelera**: tema
+claro propio (`app/admin/admin.css`, todo bajo `.adm`), próximas fechas en grilla de flyers,
+pasadas en tabla y formulario a página completa con la `GridCard` real como vista previa.
+El panel de Conversión (clics y ventas) se quitó a pedido del dueño.
 
 ---
 
