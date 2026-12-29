@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import { WhatsappLink } from "@/components/whatsapp-link";
 import { siteConfig } from "@/lib/site";
 import { buildGeneralWhatsappMessage, buildVipWhatsappMessage, whatsappUrlOrGroup } from "@/lib/whatsapp";
+import { DesktopFooter } from "@/components/desktop-footer";
 import { DesktopHeader } from "@/components/desktop-header";
 
 export const metadata: Metadata = {
@@ -13,10 +14,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * Contacto, en el sistema Hora Pico.
+ * Contacto,.
  *
  * Los tres canales van delineados y no rellenos: WhatsApp es siempre secundario en este
- * sistema. Rellenarlos de verde los pondría a competir con el chartreuse y la app dejaría
+ * sistema. Rellenarlos de verde los pondría a competir con el cian y la app dejaría
  * de tener un solo color de acción.
  */
 export default function ContactPage() {
@@ -26,10 +27,10 @@ export default function ContactPage() {
   return (
     <>
       <DesktopHeader />
-      <main className="flex min-h-screen flex-col pt-2">
+      <main className="flex min-h-screen flex-col pt-2 lg:min-h-0 lg:pt-0">
         <ScreenHeader title="Contacto" backHref="/" />
 
-        <div className="flex flex-col gap-[14px] px-[18px]">
+        <div className="gutter lectura flex flex-col gap-[14px]">
           <div>
             <h2 className="text-[24px] font-bold leading-[1.15] tracking-[-0.03em]">Hablemos por WhatsApp</h2>
             <p className="mt-3 text-[13.5px] leading-[1.65] text-white/60">
@@ -76,6 +77,7 @@ export default function ContactPage() {
 
         <NavSpacer />
       </main>
+      <DesktopFooter />
       <BottomNav />
     </>
   );
@@ -98,7 +100,7 @@ function ChannelCard({
         <Icon name={icon} size={19} />
       </span>
       <span className="min-w-0">
-        <span className="dato-seccion block">{eyebrow}</span>
+        <span className="dato-seccion block lg:!text-[13px] lg:!font-semibold lg:!tracking-normal lg:!text-white/75">{eyebrow}</span>
         <span className="mt-[7px] block text-[16px] font-bold leading-[1.15] tracking-[-0.02em]">{title}</span>
         <span className="mt-[6px] block text-[12.5px] leading-[1.5] text-white/55">{text}</span>
       </span>

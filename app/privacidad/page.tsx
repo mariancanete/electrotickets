@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ScreenHeader } from "@/components/app-header";
 import { BottomNav, NavSpacer } from "@/components/bottom-nav";
 import { absoluteUrl, siteConfig } from "@/lib/site";
+import { DesktopFooter } from "@/components/desktop-footer";
 import { DesktopHeader } from "@/components/desktop-header";
 
 /**
@@ -25,10 +26,10 @@ export default function PrivacyPage() {
   return (
     <>
       <DesktopHeader />
-      <main className="flex min-h-screen flex-col pt-2">
+      <main className="flex min-h-screen flex-col pt-2 lg:min-h-0 lg:pt-0">
         <ScreenHeader title="Privacidad" backHref="/" />
 
-        <div className="flex flex-col gap-5 px-[18px]">
+        <div className="gutter lectura flex flex-col gap-5">
           <div>
             <h2 className="text-[24px] font-bold leading-[1.15] tracking-[-0.03em]">Política de privacidad</h2>
             <p className="mt-2 font-mono text-[11px] font-bold uppercase leading-none tracking-[0.16em] text-white/55">
@@ -111,6 +112,7 @@ export default function PrivacyPage() {
 
         <NavSpacer />
       </main>
+      <DesktopFooter />
       <BottomNav />
     </>
   );

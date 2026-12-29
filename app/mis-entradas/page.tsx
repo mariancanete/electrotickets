@@ -4,6 +4,7 @@ import { MyTicketsScreen } from "@/components/my-tickets-screen";
 import { getDayKey } from "@/lib/dates";
 import { getUpcomingPublishedEvents } from "@/lib/events";
 import { getWeekendDays } from "@/lib/weekend";
+import { DesktopFooter } from "@/components/desktop-footer";
 import { DesktopHeader } from "@/components/desktop-header";
 
 // Una hora; los cambios del panel se publican al instante (ver `revalidatePublicPages`).
@@ -37,6 +38,7 @@ export default async function MyTicketsPage() {
       <main>
         <MyTicketsScreen events={events} weekendEvents={weekendEvents} />
       </main>
+      <DesktopFooter />
       <BottomNav />
     </>
   );

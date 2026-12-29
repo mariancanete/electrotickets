@@ -7,6 +7,7 @@ import { BottomNav, NavSpacer } from "@/components/bottom-nav";
 import { InfoBlock } from "@/components/chips";
 import { WhatsappGroupButton } from "@/components/cta";
 import { DateCard } from "@/components/date-card";
+import { DesktopFooter } from "@/components/desktop-footer";
 import { DesktopHeader } from "@/components/desktop-header";
 import { GridCard } from "@/components/grid-card";
 import { Icon } from "@/components/icons";
@@ -143,7 +144,7 @@ export default async function ArtistPage({ params }: PageProps) {
 
         {upcoming.length ? (
           <section className="gutter flex-none pt-6 lg:pt-8">
-            <h2 className="dato-seccion lg:!text-[11.5px]">Próximas fechas</h2>
+            <h2 className="dato-seccion">Próximas fechas</h2>
             <div className="mt-3 flex flex-col gap-3 lg:hidden">
               {upcoming.map((event, index) => (
                 <DateCard
@@ -155,7 +156,7 @@ export default async function ArtistPage({ params }: PageProps) {
                 />
               ))}
             </div>
-            <div className="grilla-cards mt-5 hidden">
+            <div className="muro mt-5 hidden">
               {upcoming.map((event, index) => (
                 <GridCard key={event.id} event={event} placement="artista_card" priority={index === 0} />
               ))}
@@ -179,7 +180,7 @@ export default async function ArtistPage({ params }: PageProps) {
 
         {past.length ? (
           <section className="gutter flex-none pt-7 lg:max-w-[704px] lg:pt-9">
-            <h2 className="dato-seccion lg:!text-[11.5px]">Fechas anteriores</h2>
+            <h2 className="dato-seccion">Fechas anteriores</h2>
             <ul className="mt-3 flex flex-col gap-2">
               {past.map((event) => (
                 <li key={event.id}>
@@ -219,6 +220,7 @@ export default async function ArtistPage({ params }: PageProps) {
         <div className="pb-6 lg:pb-[46px]" />
         <NavSpacer />
       </main>
+      <DesktopFooter />
       <BottomNav />
     </>
   );

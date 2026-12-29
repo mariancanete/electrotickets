@@ -15,7 +15,7 @@ import type { EventRecord } from "@/types/event";
  * una card de agenda obliga al usuario a releer la misma información dos veces con dos
  * formas distintas.
  *
- * Estructura fija: riel de 66px a la izquierda con la fecha en mono sobre ultramar tramado, y
+ * Estructura fija: riel de 66px a la izquierda con la fecha en mono sobre vidrio, y
  * el cuerpo con flyer, título, venue, lineup, chips y el CTA que cierra la card. **Ninguna
  * card queda sin acción**: si la fecha está agotada, el CTA se muestra deshabilitado en lugar
  * de desaparecer, porque una card sin botón se lee como un error de carga.

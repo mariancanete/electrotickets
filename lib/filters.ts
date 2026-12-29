@@ -1,4 +1,4 @@
-import { formatDayLabel, getDayKey, getDayKeyIso, getHour } from "@/lib/dates";
+import { formatDayLabel, formatMonthLabel, getDayKey, getDayKeyIso, getHour, getMonthKey } from "@/lib/dates";
 import { normalizeText } from "@/lib/slugify";
 import { getWeekendDays } from "@/lib/weekend";
 import type { EventRecord } from "@/types/event";
@@ -24,13 +24,15 @@ export type Filters = {
   genero: string;
   zona: string;
   cuando: string;
-  /** Día puntual, en ISO (`2026-08-21`). Sale del sidebar de desktop. */
+  /** Mes, en ISO (`2027-01`). Sale de los chips del listado de desktop. */
+  mes: string;
+  /** Noche puntual, en ISO (`2026-08-21`). */
   dia: string;
   /** `temprano` antes de las 2, `tarde` de las 2 en adelante. */
   horario: string;
 };
 
-export const EMPTY_FILTERS: Filters = { q: "", genero: "", zona: "", cuando: "", dia: "", horario: "" };
+export const EMPTY_FILTERS: Filters = { q: "", genero: "", zona: "", cuando: "", mes: "", dia: "", horario: "" };
 
 /** Corte de la madrugada. Las 2 es donde la noche se parte en la práctica. */
 const HORA_CORTE = 2;
@@ -48,6 +50,7 @@ export function parseFilters(params: {
   genero?: string | string[];
   zona?: string | string[];
   cuando?: string | string[];
+  mes?: string | string[];
   dia?: string | string[];
   horario?: string | string[];
 }): Filters {
@@ -58,6 +61,7 @@ export function parseFilters(params: {
     genero: one(params.genero).trim(),
     zona: one(params.zona).trim(),
     cuando: one(params.cuando).trim(),
+    mes: one(params.mes).trim(),
     dia: one(params.dia).trim(),
     horario: one(params.horario).trim()
   };
@@ -65,7 +69,7 @@ export function parseFilters(params: {
 
 /** Cuántos filtros están aplicados. La query no cuenta: tiene su propio campo en pantalla. */
 export function countActiveFilters(filters: Filters) {
-  return [filters.genero, filters.zona, filters.cuando, filters.dia, filters.horario].filter(Boolean).length;
+  return [filters.genero, filters.zona, filters.cuando, filters.mes, filters.dia, filters.horario].filter(Boolean).length;
 }
 
 export function hasAnyFilter(filters: Filters) {
@@ -78,6 +82,7 @@ export function filtersToParams(filters: Filters) {
   if (filters.genero) params.set("genero", filters.genero);
   if (filters.zona) params.set("zona", filters.zona);
   if (filters.cuando) params.set("cuando", filters.cuando);
+  if (filters.mes) params.set("mes", filters.mes);
   if (filters.dia) params.set("dia", filters.dia);
   if (filters.horario) params.set("horario", filters.horario);
   return params;
@@ -94,7 +99,14 @@ export function getGenres(events: EventRecord[]) {
   return collect(events, (event) => event.genre);
 }
 
-/** Días disponibles, para el sidebar. Devuelve `{ iso, label }` ya ordenados. */
+/** Meses con fechas. Espera los eventos ya ordenados. */
+export function getMeses(events: EventRecord[]) {
+  const seen = new Map<string, string>();
+  for (const event of events) seen.set(getMonthKey(event.starts_at), formatMonthLabel(event.starts_at));
+  return Array.from(seen, ([value, label]) => ({ value, label }));
+}
+
+/** Días disponibles. Devuelve `{ iso, label }` ya ordenados. */
 export function getDias(events: EventRecord[]) {
   const seen = new Map<string, string>();
 
@@ -141,6 +153,7 @@ export function applyFilters(events: EventRecord[], filters: Filters) {
     if (genre && normalizeText(event.genre) !== genre) return false;
     if (zone && normalizeText(event.venue_name) !== zone) return false;
     if (weekendKeys && !weekendKeys.has(getDayKey(event.starts_at))) return false;
+    if (filters.mes && getMonthKey(event.starts_at) !== filters.mes) return false;
     if (filters.dia && getDayKeyIso(event.starts_at) !== filters.dia) return false;
 
     if (filters.horario) {

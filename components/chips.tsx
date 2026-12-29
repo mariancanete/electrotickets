@@ -4,8 +4,8 @@ import { Icon } from "@/components/icons";
  * Chips del sistema.
  *
  * La regla de color acá es la que más se rompe sola si no se explicita: **el chip activo usa
- * blanco, nunca chartreuse**. Un filtro seleccionado no lleva a comprar, y si se pintara de
- * chartreuse el usuario aprendería que el color no significa nada.
+ * blanco, nunca cian**. Un filtro seleccionado no lleva a comprar, y si se pintara de
+ * cian el usuario aprendería que el color no significa nada.
  *
  * El coral queda reservado para "Últimas entradas" y no se usa como estado de selección.
  */
@@ -66,7 +66,7 @@ export function UrgencyChip({ size = "sm" }: { size?: keyof typeof urgencySizes 
 
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full bg-urgencia font-bold leading-none text-ink shadow-[0_0_0_3px_rgba(255,90,60,0.22),0_6px_18px_rgba(255,90,60,0.35)] max-lg:shadow-none ${box}`}
+      className={`inline-flex items-center whitespace-nowrap rounded-full bg-urgencia font-bold leading-none text-ink ${box}`}
     >
       <Icon name="flame" size={icon} />
       Últimas entradas
@@ -91,7 +91,7 @@ export function CredentialChip({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Bloque informativo ultramar: credencial en detalle/compra, aviso del QR en mis entradas. */
+/** Bloque informativo: credencial en detalle/compra, aviso del QR en mis entradas. */
 export function InfoBlock({
   icon,
   children,

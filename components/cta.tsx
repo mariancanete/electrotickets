@@ -14,7 +14,7 @@ type CtaEvent = Pick<
 >;
 
 /**
- * CTA primario de compra — 56px, píldora, chartreuse.
+ * CTA primario de compra — 56px, píldora, cian.
  *
  * Es cliente por dos razones, las dos obligatorias:
  *
@@ -106,7 +106,7 @@ export function CardCta({
  * ("X figura como Sold Out. ¿Me avisás si se libera alguna entrada o si quedan mesas?"), que
  * es justo lo que el RRPP puede resolver: reventas que se liberan, mesas, otra fecha.
  *
- * Va **delineado y nunca chartreuse**: no lleva a Bombo, y el chartreuse significa comprar.
+ * Va **delineado y nunca cian**: no lleva a Bombo, y el cian significa comprar.
  * El "agotado" lo dice el sello sobre el flyer (`SoldOutStamp`), no el botón.
  */
 export function SoldOutWhatsappCta({
@@ -173,7 +173,7 @@ export function VipWhatsappCta({
  * WhatsApp secundario — 58px, delineado, **nunca relleno**.
  *
  * Va al lado del CTA de compra y no compite con él: si el verde de WhatsApp se rellenara,
- * pasaría a pesar lo mismo que el chartreuse y la pantalla dejaría de tener un solo CTA
+ * pasaría a pesar lo mismo que el cian y la pantalla dejaría de tener un solo CTA
  * primario.
  */
 export function WhatsappIconButton({

@@ -8,12 +8,13 @@ import {
   BuyCta,
   SoldOutWhatsappCta,
   VipWhatsappCta,
-  WhatsappGroupButton,
-  WhatsappIconButton
+  WhatsappGroupButton
 } from "@/components/cta";
 import { BuySteps } from "@/components/buy-steps";
 import { DateCard } from "@/components/date-card";
 import { DetailActions } from "@/components/detail-actions";
+import { DesktopFooter } from "@/components/desktop-footer";
+import { FlyerAmbience } from "@/components/flyer-ambience";
 import { FlyerFrame } from "@/components/flyer-image";
 import { GridCard } from "@/components/grid-card";
 import { Icon } from "@/components/icons";
@@ -70,11 +71,7 @@ import { credentials } from "@/lib/credentials";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { normalizeText } from "@/lib/slugify";
 import { getYoutubeEmbedUrl, getYoutubeVideoId } from "@/lib/video";
-import {
-  buildPriceWhatsappMessage,
-  buildVipWhatsappMessage,
-  whatsappUrlOrGroup
-} from "@/lib/whatsapp";
+import { buildVipWhatsappMessage, whatsappUrlOrGroup } from "@/lib/whatsapp";
 import type { EventFaqItem, EventRecord } from "@/types/event";
 import { DesktopHeader } from "@/components/desktop-header";
 
@@ -177,7 +174,6 @@ export default async function EventDetailPage({ params }: PageProps) {
   const isSoldOut = Boolean(event.sold_out) && !finished;
   const hasLastTickets = Boolean(event.last_tickets) && !isSoldOut && !finished;
 
-  const priceUrl = whatsappUrlOrGroup(buildPriceWhatsappMessage(event.title));
   // "…para MASSANO B2B KEVIN DE VRIES en Mute, Mar del Plata (sábado 23 de enero)": con la
   // fecha y el lugar, el RRPP sabe qué noche le consultan sin tener que preguntar.
   const vipUrl = whatsappUrlOrGroup(
@@ -261,65 +257,34 @@ export default async function EventDetailPage({ params }: PageProps) {
     }))
   };
 
-  // Bloque de compra. Se renderiza dos veces con la misma información y **nunca las dos a la
-  // vez**: en mobile va en la barra fija de abajo, y en desktop viaja adentro de la columna
-  // sticky del flyer. Como se alternan con `display`, en cada ancho hay exactamente uno en el
-  // árbol de accesibilidad, así que un lector de pantalla tampoco escucha dos CTA.
-  const bloqueCompra = (
-    <>
-      {/* La expectativa va **antes** del CTA, no debajo: descubrir que la compra termina
-          afuera después del clic es donde se pierde la gente. Agotada no lleva a Bombo, así
-          que la línea cuenta qué hace el botón de WhatsApp en vez de hablar de precios. */}
+  // Panel de compra de **desktop**, debajo del título. Los dos pasos van antes del botón, igual
+  // que en la barra de mobile: descubrir después del clic que se paga afuera es donde se pierde
+  // la gente. Se alternan con `display`, así que en cada ancho hay un solo CTA.
+  const panelCompra = (
+    <div className="mt-8 hidden max-w-[560px] flex-col gap-[10px] rounded-block border border-white/[0.14] bg-ink/70 p-[22px] lg:flex">
       {isSoldOut ? (
-        <p className="flex items-center justify-center gap-[6px] text-[11.5px] leading-none text-white/50 lg:order-2 lg:mt-1 lg:justify-start lg:text-[12.5px]">
-          <Icon name="chat" size={13} />
-          Agotado en Bombo · te aviso si se libera una entrada
-        </p>
-      ) : hasLastTickets ? (
-        // Últimas entradas: la urgencia se repite justo arriba del botón, que es donde se
-        // decide. La expectativa de que se paga en Bombo sigue en la misma línea.
-        <Link
-          href={`/eventos/${event.slug}/comprar`}
-          className="t150 flex items-center justify-center gap-[6px] text-[12px] leading-none text-white/55 hover:text-white lg:order-2 lg:mt-1 lg:justify-start lg:text-[13px]"
-        >
-          <span className="flex items-center gap-[5px] font-bold text-urgencia">
-            <Icon name="flame" size={15} />
-            Últimas entradas
-          </span>
-          · link oficial de Bombo
-        </Link>
+        <>
+          <p className="mb-2 flex items-center justify-center gap-2 text-[13.5px] font-semibold leading-none text-white/80">
+            <Icon name="chat" size={15} />
+            Agotado en Bombo · te aviso si se libera una entrada
+          </p>
+          <SoldOutWhatsappCta event={event} source="event_waitlist" />
+        </>
       ) : (
-        <Link
-          href={`/eventos/${event.slug}/comprar`}
-          className="t150 flex items-center justify-center gap-[6px] text-[11.5px] leading-none text-white/50 hover:text-white lg:order-2 lg:mt-1 lg:justify-start lg:text-[12.5px]"
-        >
-          <Icon name="shield" size={13} />
-          Link oficial · precio y lotes actualizados en Bombo
-        </Link>
+        <>
+          <BuySteps className="mb-2" />
+          <BuyCta event={event} placement="detalle_barra" className="!h-[60px]" />
+          <VipWhatsappCta href={vipUrl} eventSlug={event.slug} className="!h-[52px] !border-white/30 !text-[15px]" />
+          <Link
+            href={`/eventos/${event.slug}/comprar`}
+            className="t150 mt-2 flex items-center justify-center gap-[7px] text-[13px] font-medium leading-none text-white/75 hover:text-white"
+          >
+            <Icon name="shield" size={14} />
+            Link oficial · precio y lotes actualizados en Bombo
+          </Link>
+        </>
       )}
-
-      <div className="flex gap-[9px] lg:order-1 lg:gap-3">
-        {isSoldOut ? (
-          // Un solo botón: el de WhatsApp ya es la acción, y repetirlo como ícono al lado
-          // abriría el mismo chat dos veces.
-          <SoldOutWhatsappCta event={event} source="event_waitlist" className="flex-1" />
-        ) : (
-          <>
-            <BuyCta event={event} placement="detalle_barra" className="flex-1" />
-            <WhatsappIconButton
-              href={priceUrl}
-              source="event_price"
-              eventSlug={event.slug}
-              label="Consultar precio por WhatsApp"
-            />
-          </>
-        )}
-      </div>
-
-      {/* Mesas VIP, debajo del CTA en los dos anchos. En agotada no va: el botón de lista de
-          espera ya pregunta por mesas, y dos chats de WhatsApp seguidos confunden. */}
-      {isSoldOut ? null : <VipWhatsappCta href={vipUrl} eventSlug={event.slug} className="lg:order-3" />}
-    </>
+    </div>
   );
 
   // Barra de compra de **mobile**: fija abajo, siempre a la vista aunque se scrollee. Los dos
@@ -361,7 +326,7 @@ export default async function EventDetailPage({ params }: PageProps) {
             el flyer no hay dónde apoyarlo y en desktop la ruta se lee mejor que una flecha. */}
         <nav
           aria-label="Ruta"
-          className="gutter hidden flex-none items-center gap-[10px] pt-6 text-[12.5px] font-semibold leading-none text-white/50 lg:flex"
+          className="gutter hidden flex-none items-center gap-[10px] pt-3 text-[14px] font-semibold leading-none text-white/75 lg:flex"
         >
           <Link href="/eventos" className="t150 flex items-center gap-[10px] hover:text-white">
             <Icon name="back" size={16} />
@@ -373,41 +338,36 @@ export default async function EventDetailPage({ params }: PageProps) {
           <span className="truncate text-white">{event.title}</span>
         </nav>
 
-        <div className="col-detalle gutter-lg lg:pb-[46px] lg:pt-[22px]">
+        <FlyerAmbience src={event.flyer_url} />
+
+        <div className="col-detalle gutter-lg lg:pt-7">
           {/**
-           * Columna izquierda. En desktop es sticky y lleva el CTA adentro: es el equivalente
-           * de la barra fija de mobile. El detalle puede crecer mucho —descripción larga,
-           * lineup de ocho nombres, video, FAQ— y sin esto el único punto de conversión de la
-           * pantalla se perdería de vista al primer scroll.
+           * Columna izquierda. En desktop el flyer queda pegado mientras se lee el resto; su
+           * tamaño (`.flyer-detalle`) sale del alto de la ventana, así que siempre entra entero.
            */}
-          <div className="sticky-col sticky-detalle flex flex-col lg:gap-[14px]">
+          <div className="sticky-col flex flex-col lg:items-start lg:gap-[14px]">
             {/* El flyer a su medida y entero, en mobile y en desktop. En mobile va a ancho
                 completo con tope 2:3: una story no empuja el título debajo de la barra de
-                compra. En desktop el tope es 4:5, el alto que ya tenía la columna: un flyer
-                más alto bajaría el CTA de la columna sticky abajo del pliegue. */}
+                compra. */}
             <FlyerFrame
               src={event.flyer_url}
               alt={`Flyer de ${event.title}`}
-              sizes="(min-width:1024px) 540px, 100vw"
+              sizes="(min-width:1024px) 640px, 100vw"
               ratio={event.flyer_ratio}
               maxRatio={1.5}
-              maxRatioDesktop={1.25}
+              maxRatioDesktop={1.8}
               priority
-              className="flex-none max-lg:rounded-b-[28px] lg:rounded-block lg:border lg:border-white/10"
+              className="flex-none flyer-detalle max-lg:rounded-b-[28px] lg:rounded-block"
             >
-              {isSoldOut ? <SoldOutStamp size="xl" /> : null}
+              {isSoldOut ? <SoldOutStamp size="xl" narrow={(event.flyer_ratio ?? 1.25) > 1.4} /> : null}
               <div className="lg:hidden">
                 <DetailActions title={event.title} slug={event.slug} />
               </div>
             </FlyerFrame>
 
-            {/* En desktop Guardar y Compartir dejan de flotar sobre el flyer y pasan a
-                botones delineados con etiqueta. Siguen sin usar chartreuse. */}
             <div className="hidden lg:block">
-              <DetailActions title={event.title} slug={event.slug} variant="desktop" />
+              <DetailActions title={event.title} slug={event.slug} variant="boton" />
             </div>
-
-            {finished ? null : <div className="hidden lg:flex lg:flex-col lg:gap-3">{bloqueCompra}</div>}
           </div>
 
           <div className="flex flex-col">
@@ -422,13 +382,15 @@ export default async function EventDetailPage({ params }: PageProps) {
               {/* El venue y la ciudad van dentro del h1. Antes el h1 decía solo "SOLOMUN": el
                   encabezado principal no nombraba nunca el lugar, que es justo la palabra con la
                   que se busca ("solomun mute", "solomun buenos aires"). */}
-              <h1 className="display titular-detalle mt-[14px] text-[40px] leading-[0.92] tracking-[-0.045em] lg:mt-[18px]">
+              <h1
+                className={`display titular-detalle ${event.title.length > 16 ? "titular-detalle-largo" : ""} mt-[14px] text-[40px] leading-[0.92] tracking-[-0.045em] lg:mt-[18px]`}
+              >
                 {event.title}
                 {/* El espacio no se ve (la bajada es otra línea) pero sí lo lee Google: sin él, el
                     texto del h1 era "SOLOMUN NYEen Teatro Griego…" y Google lo usó de título. */}
                 {placeLine.length ? " " : null}
                 {placeLine.length ? (
-                  <span className="mt-2 block text-[24px] leading-none tracking-[-0.02em] text-white/70 lg:mt-3 lg:text-[34px]">
+                  <span className="mt-2 block text-[24px] leading-none tracking-[-0.02em] text-white/70 lg:mt-3 lg:text-[24px] lg:font-bold lg:normal-case lg:text-white/80">
                     {placeLine.map((part, index) => (
                       <Fragment key={part}>
                         {index ? " " : null}
@@ -442,8 +404,8 @@ export default async function EventDetailPage({ params }: PageProps) {
                 ) : null}
               </h1>
 
-              {/* Fecha en mono chartreuse: es el dato firma del sistema, no un CTA. */}
-              <p className="mt-3 font-mono text-[12px] font-bold uppercase leading-none tracking-[0.05em] text-cta lg:mt-5 lg:text-[13px]">
+              {/* Fecha en mono cian: es el dato firma del sistema, no un CTA. */}
+              <p className="mt-3 font-mono text-[12px] font-bold uppercase leading-none tracking-[0.05em] text-cta lg:mt-5 lg:text-[16px]">
                 {festival ? formatEditionDato(festival) : formatDatoRange(event.starts_at, event.end_at)}
               </p>
 
@@ -457,9 +419,11 @@ export default async function EventDetailPage({ params }: PageProps) {
 
               {sameArtistEvent ? <NextDateBanner event={event} nextDate={sameArtistEvent} /> : null}
 
+              {finished ? null : panelCompra}
+
               {/* La descripción sube arriba de las filas de dato en desktop, que es donde el
                   mockup la pone: primero qué es la fiesta, después la logística. */}
-              <p className="mt-5 hidden max-w-[640px] text-[15px] leading-[1.65] whitespace-pre-line text-white/[0.62] lg:block">
+              <p className="mt-5 hidden max-w-[640px] text-[16.5px] leading-[1.65] whitespace-pre-line text-white/80 lg:mt-8 lg:block">
                 {aboutEvent}
               </p>
             </div>
@@ -601,22 +565,28 @@ export default async function EventDetailPage({ params }: PageProps) {
             {finished ? <FinishedEventBlock event={event} sameArtistEvent={sameArtistEvent} /> : null}
 
             {relatedEvents.length ? (
-              <section className="gutter flex-none pt-6 lg:px-0 lg:pt-9">
-                <h2 className="dato-seccion lg:!text-[11.5px]">Fechas parecidas</h2>
-                <div className="mt-3 flex flex-col gap-3 lg:mt-5 lg:hidden">
+              <section className="gutter flex-none pt-6 lg:hidden">
+                <h2 className="dato-seccion">Fechas parecidas</h2>
+                <div className="mt-3 flex flex-col gap-3">
                   {relatedEvents.map((related) => (
                     <DateCard key={related.id} event={related} placement="listado_card" />
-                  ))}
-                </div>
-                <div className="grilla-cards-con-sidebar mt-5 hidden">
-                  {relatedEvents.map((related) => (
-                    <GridCard key={related.id} event={related} placement="listado_card" />
                   ))}
                 </div>
               </section>
             ) : null}
           </div>
         </div>
+
+        {relatedEvents.length ? (
+          <section className="gutter hidden flex-none pt-16 lg:block">
+            <h2 className="mb-[22px] text-[32px] font-extrabold leading-none tracking-[-0.03em]">Fechas parecidas</h2>
+            <div className="muro">
+              {relatedEvents.map((related) => (
+                <GridCard key={related.id} event={related} placement="related" />
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {/* Reserva el alto de la barra fija de mobile para que no tape el último bloque.
             En desktop no hay barra fija, así que no reserva nada. */}
@@ -636,6 +606,7 @@ export default async function EventDetailPage({ params }: PageProps) {
           </div>
         )}
       </main>
+      <DesktopFooter />
     </>
   );
 }
@@ -676,7 +647,7 @@ function InfoRow({
 
 /**
  * Aviso de fecha nueva en una página finalizada. Es un link al detalle, no a Bombo: por eso
- * ultramar y no chartreuse. El texto del link ("Entradas para X en Mute, Mar del Plata") es
+ * de vidrio y no cian. El texto del link ("Entradas para X en Mute, Mar del Plata") es
  * también lo que Google lee para entender a qué página pasarle la búsqueda.
  */
 function NextDateBanner({ event, nextDate }: { event: EventRecord; nextDate: EventRecord }) {
@@ -715,7 +686,7 @@ function FinishedEventBlock({
   sameArtistEvent: EventRecord | null;
 }) {
   return (
-    <section className="flex-none px-[18px] pt-6">
+    <section className="flex-none px-[18px] pt-6 lg:px-0 lg:pt-8">
       <div className="rounded-block border border-white/10 bg-surface p-5">
         <p className="text-[14px] font-bold text-white/[0.78]">Este evento ya finalizó.</p>
         <p className="mt-2 text-[13.5px] leading-[1.6] text-white/60">

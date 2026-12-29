@@ -6,6 +6,7 @@ import { getUpcomingPublishedEvents } from "@/lib/events";
 import { getDayKey } from "@/lib/dates";
 import { getWeekendDays } from "@/lib/weekend";
 import { buildGeneralWhatsappMessage, whatsappUrlOrGroup } from "@/lib/whatsapp";
+import { DesktopFooter } from "@/components/desktop-footer";
 import { DesktopHeader } from "@/components/desktop-header";
 
 // Una hora; los cambios del panel se publican al instante (ver `revalidatePublicPages`).
@@ -37,6 +38,7 @@ export default async function SearchPage() {
           />
         </Suspense>
       </main>
+      <DesktopFooter />
       <BottomNav />
     </>
   );
