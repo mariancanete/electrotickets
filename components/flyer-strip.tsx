@@ -10,7 +10,7 @@ import { Icon } from "@/components/icons";
 import { SoldOutStamp } from "@/components/sold-out-stamp";
 import { eventParams, track } from "@/lib/analytics";
 import { getDateRail } from "@/lib/dates";
-import { getEventCity } from "@/lib/event-seo";
+import { getEventCity, getSupportArtists } from "@/lib/event-seo";
 import type { EventRecord } from "@/types/event";
 
 /**
@@ -19,8 +19,10 @@ import type { EventRecord } from "@/types/event";
  * Todos los flyers comparten el alto y conservan su proporción. El elegido se abre con sus datos
  * y el botón de compra pegados al costado, y tiñe el fondo de la página. Se elige con clic, con
  * las flechas de abajo o con las del teclado; la tira también scrollea con el trackpad.
+ *
+ * Los datos de las cerradas ya están en el HTML, ocultos hasta que se abren (como un panel de tabs).
  */
-export function FlyerStrip({ events }: { events: EventRecord[] }) {
+export function FlyerStrip({ events, featuredHref }: { events: EventRecord[]; featuredHref?: string }) {
   const [active, setActive] = useState(0);
   const [previous, setPrevious] = useState<number | null>(null);
   const strip = useRef<HTMLUListElement>(null);
@@ -82,9 +84,20 @@ export function FlyerStrip({ events }: { events: EventRecord[] }) {
             </FlyerFrame>
           );
 
-          if (!isOpen) {
-            return (
-              <li key={event.id}>
+          const support = getSupportArtists(event);
+          const description = event.description?.trim();
+          const place = [event.venue_name, getEventCity(event)].filter(Boolean).join(" · ");
+          const href = `/eventos/${event.slug}`;
+          const trackDetail = () =>
+            track("select_date", { ...eventParams(event), cta_placement: "home_destacadas" });
+
+          return (
+            <li key={event.id} aria-current={isOpen || undefined}>
+              {isOpen ? (
+                <Link href={href} onClick={trackDetail} className="tira-flyer">
+                  {flyer}
+                </Link>
+              ) : (
                 <button
                   type="button"
                   onClick={() => open(index, true)}
@@ -93,25 +106,8 @@ export function FlyerStrip({ events }: { events: EventRecord[] }) {
                 >
                   {flyer}
                 </button>
-              </li>
-            );
-          }
-
-          const title = event.title.toLocaleLowerCase("es");
-          const support = (event.lineup ?? []).filter(
-            (artist) => artist?.trim() && !title.includes(artist.trim().toLocaleLowerCase("es"))
-          );
-          const place = [event.venue_name, getEventCity(event)].filter(Boolean).join(" · ");
-          const href = `/eventos/${event.slug}`;
-          const trackDetail = () =>
-            track("select_date", { ...eventParams(event), cta_placement: "home_destacadas" });
-
-          return (
-            <li key={event.id} aria-current="true">
-              <Link href={href} onClick={trackDetail} className="tira-flyer">
-                {flyer}
-              </Link>
-              <div className="tira-datos">
+              )}
+              <div className="tira-datos" hidden={!isOpen}>
                 {event.last_tickets && !soldOut ? (
                   <span className="mb-4">
                     <UrgencyChip size="md" />
@@ -124,16 +120,24 @@ export function FlyerStrip({ events }: { events: EventRecord[] }) {
                 >
                   {date}
                 </p>
-                <h2 className="mt-[14px] line-clamp-4 max-w-full text-balance text-[34px] font-extrabold leading-none tracking-[-0.03em] [overflow-wrap:anywhere] xl:text-[40px]">
+                <h2 className="tira-titulo mt-[14px] line-clamp-3 max-w-full text-balance text-[34px] font-extrabold leading-none tracking-[-0.03em] [overflow-wrap:anywhere] xl:text-[40px]">
                   {event.title}
                 </h2>
                 {place ? <p className="mt-3 text-[16px] font-bold leading-[1.4]">{place}</p> : null}
-                {support.length ? (
-                  <p className="mt-2 line-clamp-2 text-[14.5px] leading-[1.45] text-white/75">con {support.join(" · ")}</p>
-                ) : null}
+                {/* Lo que no entra en el alto disponible se cae solo: el botón nunca se corta. */}
+                <div className="tira-extra">
+                  {support.length ? (
+                    <p className="line-clamp-2 pt-2 text-[14.5px] leading-[1.45] text-white/75">
+                      con {support.join(" · ")}
+                    </p>
+                  ) : null}
+                  {description ? (
+                    <p className="line-clamp-3 pt-3 text-[14.5px] leading-[1.5] text-white/75">{description}</p>
+                  ) : null}
+                </div>
 
                 <div className="mt-auto grid w-full gap-1 pt-4">
-                  {soldOut ? (
+                  {!isOpen ? null : soldOut ? (
                     <SoldOutWhatsappCta event={event} source="soldout" />
                   ) : (
                     <BuyCta event={event} placement="home_destacado" />
@@ -157,7 +161,15 @@ export function FlyerStrip({ events }: { events: EventRecord[] }) {
         <p aria-live="polite" className="text-[14px] font-semibold text-white/75">
           {active + 1} de {events.length} {events.length === 1 ? "próxima fecha" : "próximas fechas"}
         </p>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          {featuredHref ? (
+            <Link
+              href={featuredHref}
+              className="mr-4 flex h-11 items-center text-[15px] font-bold underline-offset-4 hover:underline"
+            >
+              Ver fechas destacadas
+            </Link>
+          ) : null}
           <button
             type="button"
             onClick={() => open(active - 1)}

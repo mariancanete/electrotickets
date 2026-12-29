@@ -470,10 +470,11 @@ entre dos prototipos. **Mobile no cambia**: se comparó por píxel en 19 pantall
   el logo y el panel.
 - **Home** (`home-desktop.tsx`): misma selección que el carrusel de mobile en una tira de flyers
   (`flyer-strip.tsx`); el elegido se abre con el botón de compra. Debajo, el resto por mes, sin
-  repetir. Reemplaza a `agenda-screen.tsx` y su selector de tres días.
+  repetir. Los lineups y descripciones de las fechas cerradas van en el HTML (`hidden`). Reemplaza a `agenda-screen.tsx` y su selector de tres días.
 - **Pared** (`.muro` + `month-wall.tsx` + `GridCard`): los flyers van enteros y a su medida; cada
   card crece según `--ar`, así una fila queda pareja. `GridCard` va siempre dentro de `.muro`.
-  La card entera abre el detalle y dispara `select_date` (antes solo lo hacía el botón).
+  La card entera abre el detalle y dispara `select_date` (antes solo lo hacía el botón). El
+  link lleva "Entradas para … en …" en `sr-only`: es el texto de ancla, no sacarlo.
 - **`/eventos`:** `filter-bar.tsx` reemplaza al sidebar. Filtro nuevo `?mes=2027-01`; mes y noche
   se excluyen entre sí.
 - **Detalle:** panel de compra debajo del título y flyer pegado. Salió "Guardar", que no hacía

@@ -7,7 +7,7 @@ import { Icon } from "@/components/icons";
 import { SoldOutStamp } from "@/components/sold-out-stamp";
 import { eventParams, track, type CtaPlacement } from "@/lib/analytics";
 import { getDateRail } from "@/lib/dates";
-import { getEventCity } from "@/lib/event-seo";
+import { getEventCity, getSupportArtists } from "@/lib/event-seo";
 import { buildWaitlistWhatsappMessage, whatsappUrlOrGroup } from "@/lib/whatsapp";
 import type { EventRecord } from "@/types/event";
 
@@ -33,6 +33,7 @@ export function GridCard({
   const rail = getDateRail(event.starts_at);
   const soldOut = Boolean(event.sold_out);
   const place = [event.venue_name, getEventCity(event)].filter(Boolean).join(" · ");
+  const support = getSupportArtists(event);
   const ratio = Math.min(Math.max(event.flyer_ratio || 1.25, 0.7), 1.8);
 
   return (
@@ -66,11 +67,17 @@ export function GridCard({
           onClick={() => track("select_date", { ...eventParams(event), cta_placement: placement })}
           className="after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-white"
         >
+          {/* El texto completo del link es lo que se busca: "Entradas para X en Mute, Mar del Plata". */}
+          {soldOut ? null : <span className="sr-only">Entradas para </span>}
           {event.title}
+          {place ? <span className="sr-only"> en {place.replace(" · ", ", ")}</span> : null}
         </Link>
       </h3>
 
       {place ? <p className="mt-1 text-[14px] font-medium leading-[1.35] text-white/75">{place}</p> : null}
+      {support.length ? (
+        <p className="mt-[3px] truncate text-[13.5px] leading-[1.35] text-white/65">con {support.join(" · ")}</p>
+      ) : null}
 
       {soldOut ? (
         <a

@@ -3,6 +3,7 @@ import { FlyerStrip } from "@/components/flyer-strip";
 import { Icon } from "@/components/icons";
 import { MonthWall } from "@/components/month-wall";
 import { WhatsappLink } from "@/components/whatsapp-link";
+import { credentials } from "@/lib/credentials";
 import type { EventRecord } from "@/types/event";
 
 /** Cuántas fechas muestra la pared de la home, además de las de la tira. */
@@ -48,7 +49,10 @@ export function HomeDesktop({
       </div>
 
       {stripEvents.length ? (
-        <FlyerStrip events={stripEvents} />
+        <FlyerStrip
+          events={stripEvents}
+          featuredHref={events.some((event) => event.featured) ? "/destacados" : undefined}
+        />
       ) : (
         <div className="gutter">
           <div className="flex flex-col items-center gap-3 rounded-block border border-dashed border-white/25 px-6 py-16 text-center">
@@ -99,6 +103,11 @@ export function HomeDesktop({
                 QR en la app, y listo
               </li>
             </ol>
+            {credentials.officialVenues.length ? (
+              <p className="mt-7 text-[15px] leading-[1.45] text-white/75">
+                RRPP oficial · {credentials.officialVenues.join(" · ")}
+              </p>
+            ) : null}
           </section>
 
           <section aria-labelledby="alertas-desktop">

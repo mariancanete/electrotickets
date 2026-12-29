@@ -224,3 +224,11 @@ export function joinList(items: string[]) {
   if (items.length <= 1) return items[0] || "";
   return `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
 }
+
+/** Artistas del lineup que no están ya nombrados en el título. */
+export function getSupportArtists(event: Pick<EventRecord, "title" | "lineup">) {
+  const title = event.title.toLocaleLowerCase("es");
+  return (event.lineup ?? []).filter(
+    (artist) => artist?.trim() && !title.includes(artist.trim().toLocaleLowerCase("es"))
+  );
+}
