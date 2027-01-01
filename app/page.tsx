@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { AgendaClock } from "@/components/agenda-clock";
 import { HomeDesktop } from "@/components/home-desktop";
 import { HomeScreen } from "@/components/home-screen";
 import { BottomNav } from "@/components/bottom-nav";
-import { getUpcomingPublishedEvents } from "@/lib/events";
+import { getNextStart, getUpcomingPublishedEvents } from "@/lib/events";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { buildAlertsWhatsappMessage, whatsappUrlOrGroup } from "@/lib/whatsapp";
 import { DesktopFooter } from "@/components/desktop-footer";
@@ -45,6 +46,7 @@ export default async function HomePage() {
   // cada ancho hay una sola en pantalla y en el árbol de accesibilidad.
   return (
     <>
+      <AgendaClock nextStart={getNextStart(events)} />
       <DesktopHeader />
       <main>
         <HomeScreen events={events} carouselEvents={carouselEvents} activeCount={events.length} alertsHref={alertsHref} />

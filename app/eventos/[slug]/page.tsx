@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AgendaClock } from "@/components/agenda-clock";
 import { serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { Fragment } from "react";
@@ -62,6 +63,7 @@ import {
 } from "@/lib/event-seo";
 import {
   getEventBySlug,
+  getNextStart,
   getRecentPastPublishedEvents,
   getRelatedEvents,
   getUpcomingPublishedEvents,
@@ -79,8 +81,8 @@ import { DesktopHeader } from "@/components/desktop-header";
  * Una hora, no un minuto. Con 60 s cada página se regeneraba en cuanto la visitaba alguien (o
  * un crawler) y el cupo de ISR Writes de Vercel llegó a 110K de 200K. El contenido solo
  * cambia cuando se edita un evento, y eso ahora se publica al instante desde el panel
- * (`revalidatePublicPages` en `lib/revalidate.ts`). Lo único que depende del reloj —que una
- * fecha pase a "finalizada", la sección "Este finde"— tolera una hora de demora.
+ * (`revalidatePublicPages` en `lib/revalidate.ts`). Que una fecha
+ * salga de la agenda al empezar no espera la hora: ver `expireAtNextStart` en `lib/events.ts`.
  */
 export const revalidate = 3600;
 
@@ -317,6 +319,7 @@ export default async function EventDetailPage({ params }: PageProps) {
 
   return (
     <>
+      <AgendaClock nextStart={getNextStart(upcomingEvents)} />
       <DesktopHeader />
       <main className="app-shell flex min-h-screen flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
@@ -661,7 +664,7 @@ function NextDateBanner({ event, nextDate }: { event: EventRecord; nextDate: Eve
     >
       <span className="min-w-0 flex-1">
         <span className="block text-[12px] font-semibold leading-[1.3] text-marca-ink">
-          Esta fecha ya finalizó · {artist} vuelve
+          La venta de esta fecha ya cerró · {artist} vuelve
         </span>
         <span className="mt-[6px] block text-[16px] font-bold leading-[1.25]">
           Entradas para {getEventLabel(nextDate)}
@@ -688,7 +691,7 @@ function FinishedEventBlock({
   return (
     <section className="flex-none px-[18px] pt-6 lg:px-0 lg:pt-8">
       <div className="rounded-block border border-white/10 bg-surface p-5">
-        <p className="text-[14px] font-bold text-white/[0.78]">Este evento ya finalizó.</p>
+        <p className="text-[14px] font-bold text-white/[0.78]">La venta de entradas para este evento ya cerró.</p>
         <p className="mt-2 text-[13.5px] leading-[1.6] text-white/60">
           Dejamos la página online para que encuentres la información de la fecha y las próximas parecidas.
         </p>

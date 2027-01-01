@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AgendaClock } from "@/components/agenda-clock";
 import { notFound } from "next/navigation";
 import { ScreenHeader } from "@/components/app-header";
 import { BottomNav, NavSpacer } from "@/components/bottom-nav";
@@ -13,6 +14,7 @@ import { Icon } from "@/components/icons";
 import { credentials } from "@/lib/credentials";
 import { formatDato, formatTime } from "@/lib/dates";
 import { formatShortSeoDate, getEventCityLine, getEventYear, getHeadliners, joinList } from "@/lib/event-seo";
+import { getNextStart } from "@/lib/events";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { absoluteUrl } from "@/lib/site";
 import { normalizeText } from "@/lib/slugify";
@@ -104,6 +106,7 @@ export default async function VenuePage({ params }: PageProps) {
 
   return (
     <>
+      <AgendaClock nextStart={getNextStart(upcoming)} />
       <DesktopHeader />
       <main className="app-shell flex min-h-screen flex-col pt-2 lg:pt-0">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }} />
