@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AgendaClock } from "@/components/agenda-clock";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { ScreenHeader } from "@/components/app-header";
@@ -73,6 +74,7 @@ export default async function BuyPage({ params }: PageProps) {
 
   return (
     <>
+      <AgendaClock nextStart={event.starts_at} />
       <DesktopHeader />
       <main className="app-shell flex min-h-screen flex-col pt-2 lg:pt-0">
         {/**

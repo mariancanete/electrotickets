@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { AgendaClock } from "@/components/agenda-clock";
 import { BottomNav } from "@/components/bottom-nav";
 import { MyTicketsScreen } from "@/components/my-tickets-screen";
 import { getDayKey } from "@/lib/dates";
-import { getUpcomingPublishedEvents } from "@/lib/events";
+import { getNextStart, getUpcomingPublishedEvents } from "@/lib/events";
 import { getWeekendDays } from "@/lib/weekend";
 import { DesktopFooter } from "@/components/desktop-footer";
 import { DesktopHeader } from "@/components/desktop-header";
@@ -34,6 +35,7 @@ export default async function MyTicketsPage() {
 
   return (
     <>
+      <AgendaClock nextStart={getNextStart(events)} />
       <DesktopHeader />
       <main>
         <MyTicketsScreen events={events} weekendEvents={weekendEvents} />

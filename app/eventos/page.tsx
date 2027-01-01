@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AgendaClock } from "@/components/agenda-clock";
 import { ScreenHeader } from "@/components/app-header";
 import { BottomNav, NavSpacer } from "@/components/bottom-nav";
 import { Chip } from "@/components/chips";
@@ -11,7 +12,7 @@ import { FlyerAmbience } from "@/components/flyer-ambience";
 import { Icon } from "@/components/icons";
 import { MonthWall } from "@/components/month-wall";
 import { formatDayHeading } from "@/lib/dates";
-import { getUpcomingPublishedEvents } from "@/lib/events";
+import { getNextStart, getUpcomingPublishedEvents } from "@/lib/events";
 import {
   applyFilters,
   countActiveFilters,
@@ -61,6 +62,7 @@ export default async function EventsPage({ searchParams }: PageProps) {
 
   return (
     <>
+      <AgendaClock nextStart={getNextStart(events)} />
       <DesktopHeader />
       <main className="app-shell flex min-h-screen flex-col pt-2 lg:pt-0">
         {/* Mobile: cabecera con volver. Desktop: título grande, contador y filtros. */}

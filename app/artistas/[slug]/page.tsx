@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AgendaClock } from "@/components/agenda-clock";
 import { serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,6 +25,7 @@ import {
   getEventYear,
   joinList
 } from "@/lib/event-seo";
+import { getNextStart } from "@/lib/events";
 import { absoluteUrl } from "@/lib/site";
 import { normalizeText } from "@/lib/slugify";
 import type { EventFaqItem, EventRecord } from "@/types/event";
@@ -122,6 +124,7 @@ export default async function ArtistPage({ params }: PageProps) {
 
   return (
     <>
+      <AgendaClock nextStart={getNextStart(upcoming)} />
       <DesktopHeader />
       <main className="app-shell flex min-h-screen flex-col pt-2 lg:pt-0">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }} />

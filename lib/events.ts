@@ -1,20 +1,21 @@
+import { unstable_cache } from "next/cache";
 import { demoEvents } from "@/lib/demo-events";
 import { withFlyerRatios } from "@/lib/flyer-meta";
-import { isPastEvent, isUpcomingEvent, PAST_EVENT_WINDOW_DAYS } from "@/lib/event-dates";
+import { getNextStart, isPastEvent, isUpcomingEvent, PAST_EVENT_WINDOW_DAYS } from "@/lib/event-dates";
 import { normalizeText } from "@/lib/slugify";
 import { getSupabaseAdminClient, getSupabasePublicClient, isSupabasePublicConfigured } from "@/lib/supabase";
 import type { EventRecord } from "@/types/event";
 
 const eventSelect = "*";
 
-export { isPastEvent, isUpcomingEvent, PAST_EVENT_WINDOW_DAYS } from "@/lib/event-dates";
+export { getNextStart, isPastEvent, isUpcomingEvent, PAST_EVENT_WINDOW_DAYS } from "@/lib/event-dates";
 
-export function filterUpcomingEvents<T extends Pick<EventRecord, "starts_at" | "end_at">>(events: T[]) {
+export function filterUpcomingEvents<T extends Pick<EventRecord, "starts_at">>(events: T[]) {
   return events.filter(isUpcomingEvent);
 }
 
-/** Eventos ya terminados pero todavía recientes: sus URLs conservan tráfico y backlinks. */
-export function filterRecentPastEvents<T extends Pick<EventRecord, "starts_at" | "end_at">>(events: T[]) {
+/** Eventos que ya empezaron pero todavía recientes: sus URLs conservan tráfico y backlinks. */
+export function filterRecentPastEvents<T extends Pick<EventRecord, "starts_at">>(events: T[]) {
   const cutoff = Date.now() - PAST_EVENT_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 
   return events
@@ -27,7 +28,28 @@ export function filterRecentPastEvents<T extends Pick<EventRecord, "starts_at" |
  * `loadPublishedEvents`; acá solo se completa el dato derivado.
  */
 export async function getPublishedEvents(): Promise<EventRecord[]> {
-  return withFlyerRatios(await loadPublishedEvents());
+  const events = await loadPublishedEvents();
+  await expireAtNextStart(events);
+  return withFlyerRatios(events);
+}
+
+/** El `revalidate` de las páginas públicas, en segundos. */
+const PAGE_REVALIDATE_SECONDS = 3600;
+
+/**
+ * Hace que la página que se está generando venza cuando empieza la próxima fecha, si falta
+ * menos de una hora. Next usa el `revalidate` más corto de lo que se leyó, así que alcanza con
+ * leer una entrada de caché con esa duración. Cuesta una regeneración extra por fecha, contra
+ * las 60 por hora de bajar `revalidate` en todo el sitio (cupo de ISR Writes de Vercel).
+ */
+async function expireAtNextStart(events: EventRecord[]) {
+  const nextStart = getNextStart(events);
+  if (!nextStart) return;
+
+  const seconds = Math.ceil((new Date(nextStart).getTime() - Date.now()) / 1000) + 1;
+  if (seconds >= PAGE_REVALIDATE_SECONDS) return;
+
+  await unstable_cache(async () => nextStart, ["next-start", nextStart], { revalidate: Math.max(1, seconds) })();
 }
 
 async function loadPublishedEvents(): Promise<EventRecord[]> {
@@ -67,6 +89,7 @@ export async function getEventBySlug(slug: string, includeUnpublished = false): 
   const event = await loadEventBySlug(slug, includeUnpublished);
   if (!event) return null;
 
+  await expireAtNextStart([event]);
   const [withRatio] = await withFlyerRatios([event]);
   return withRatio;
 }

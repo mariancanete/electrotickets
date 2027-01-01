@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AgendaClock } from "@/components/agenda-clock";
 import { ScreenHeader } from "@/components/app-header";
 import { BottomNav, NavSpacer } from "@/components/bottom-nav";
 import { DateCard } from "@/components/date-card";
-import { getUpcomingPublishedEvents } from "@/lib/events";
+import { getNextStart, getUpcomingPublishedEvents } from "@/lib/events";
 import { DesktopFooter } from "@/components/desktop-footer";
 import { MonthWall } from "@/components/month-wall";
 import { DesktopHeader } from "@/components/desktop-header";
@@ -28,6 +29,7 @@ export default async function FeaturedEventsPage() {
 
   return (
     <>
+      <AgendaClock nextStart={getNextStart(events)} />
       <DesktopHeader />
       <main className="flex min-h-screen flex-col pt-2">
         <ScreenHeader title="Destacados" backHref="/" />

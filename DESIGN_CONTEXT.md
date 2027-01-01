@@ -788,6 +788,18 @@ que se anunció la fase 1.
   días?").
 - El lineup y la descripción se cargan a mano en el panel, en la fecha del primer día.
 
+### Enero 2027: una fecha sale del sitio cuando empieza
+
+Miss Monique seguía en la agenda con la fiesta empezada: la vigencia era inicio + 8 h (o
+`end_at`) y encima las páginas tardaban hasta una hora en regenerarse. Por decisión del dueño,
+el corte es `starts_at`, porque a esa hora se deja de vender.
+
+- `expireAtNextStart` (`lib/events.ts`) hace vencer cada página cuando empieza la próxima fecha,
+  sin bajar `revalidate = 3600`.
+- `AgendaClock` vuelve a pedir la página si la hora ya pasó: cubre la copia vieja que ISR le da a
+  la primera visita y las pestañas abiertas.
+- La URL de la fecha no da 404: queda sin botón de compra y con las próximas fechas.
+
 ### Descartado a propósito de la referencia visual
 
 Banderas de país (el sitio es solo Argentina), fila de estadísticas (requeriría inventar

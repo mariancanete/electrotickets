@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { AgendaClock } from "@/components/agenda-clock";
 import { Suspense } from "react";
 import { BottomNav } from "@/components/bottom-nav";
 import { EventBrowser } from "@/components/event-browser";
-import { getUpcomingPublishedEvents } from "@/lib/events";
+import { getNextStart, getUpcomingPublishedEvents } from "@/lib/events";
 import { getDayKey } from "@/lib/dates";
 import { getWeekendDays } from "@/lib/weekend";
 import { buildGeneralWhatsappMessage, whatsappUrlOrGroup } from "@/lib/whatsapp";
@@ -27,6 +28,7 @@ export default async function SearchPage() {
 
   return (
     <>
+      <AgendaClock nextStart={getNextStart(events)} />
       <DesktopHeader />
       <main>
         {/* `EventBrowser` lee los filtros desde la URL, así que necesita un límite de Suspense. */}

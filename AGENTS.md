@@ -101,6 +101,10 @@ The admin route must not be visible in public navigation.
   (`lib/festival.ts`). The first day is the page; the others 308-redirect to it and stay out of
   the sitemap. Load lineup and description on the first day.
 - `/go/[slug]` answers with `X-Robots-Tag: noindex` and does not record clicks from bots.
+- **An event leaves the site the moment it starts** (`starts_at`; `end_at` is ignored): Bombo
+  stops selling then. Pages expire at the next start (`expireAtNextStart` in `lib/events.ts`)
+  and `AgendaClock` refreshes stale or open pages. Every public page that lists or sells events
+  must render `AgendaClock`.
 - **Never 404 a past event.** Its URL keeps ranking and backlinks; render the "finalizado"
   state with alternatives instead.
 
