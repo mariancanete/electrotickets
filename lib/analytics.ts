@@ -34,6 +34,8 @@ export type CtaPlacement =
   | "listado_card"
   | "detalle_barra"
   | "compra_barra"
+  // Tickets VIP con link propio de Bombo, en la barra mobile del detalle. Solo GA4.
+  | "detalle_vip"
   | "vacio_proxima"
   | "mis_entradas_card"
   // Sección "Fechas destacadas" de la home: las `featured` que quedan fuera del finde.
