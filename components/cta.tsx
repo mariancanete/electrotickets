@@ -170,6 +170,29 @@ export function VipWhatsappCta({
 }
 
 /**
+ * "Comprar últimos tickets VIP": ocupa el lugar de `VipWhatsappCta` en las fechas que tienen un
+ * link de Bombo propio para VIP. Mismo botón delineado, pero lleva a comprar: ícono `out` y
+ * `click_buy`. No pasa por `/go/` (ese redirige al link general de la fecha), así que el clic se
+ * ve en GA4 y no en `event_clicks`.
+ */
+export function VipTicketsCta({ href, event, className = "" }: { href: string; event: CtaEvent; className?: string }) {
+  return (
+    <a
+      href={href}
+      rel="nofollow"
+      onClick={() => {
+        track("click_buy", { ...eventParams(event), cta_placement: "detalle_vip" satisfies CtaPlacement });
+        saveDate(event.slug, event.starts_at);
+      }}
+      className={`btn-out t150 flex h-11 items-center justify-center gap-2 rounded-full border border-white/[0.18] text-[13.5px] font-bold leading-none text-white ${className}`}
+    >
+      Comprar últimos tickets VIP
+      <Icon name="out" size={17} />
+    </a>
+  );
+}
+
+/**
  * WhatsApp secundario — 58px, delineado, **nunca relleno**.
  *
  * Va al lado del CTA de compra y no compite con él: si el verde de WhatsApp se rellenara,

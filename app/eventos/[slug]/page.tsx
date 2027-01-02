@@ -8,6 +8,7 @@ import { Chip, InfoBlock, UrgencyChip } from "@/components/chips";
 import {
   BuyCta,
   SoldOutWhatsappCta,
+  VipTicketsCta,
   VipWhatsappCta,
   WhatsappGroupButton
 } from "@/components/cta";
@@ -85,6 +86,14 @@ import { DesktopHeader } from "@/components/desktop-header";
  * salga de la agenda al empezar no espera la hora: ver `expireAtNextStart` en `lib/events.ts`.
  */
 export const revalidate = 3600;
+
+/**
+ * Fechas con link de Bombo propio para VIP. **Solo en mobile**, "Consultar por mesas VIP" pasa a
+ * ser "Comprar últimos tickets VIP" y va a ese link (pedido del dueño para Solomun en Mute).
+ */
+const VIP_TICKETS_URLS: Record<string, string> = {
+  "solomun-2027-01-02": "https://wearebombo.link/eaU7w2nWt7Y"
+};
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -181,6 +190,8 @@ export default async function EventDetailPage({ params }: PageProps) {
   const vipUrl = whatsappUrlOrGroup(
     buildVipWhatsappMessage(`${getLabelWithCity(event)} (${formatLongDay(event.starts_at).toLowerCase()})`)
   );
+
+  const vipTicketsUrl = VIP_TICKETS_URLS[event.slug];
 
   const seoDescription = festival
     ? buildFestivalDescription(event, festival)
@@ -313,7 +324,11 @@ export default async function EventDetailPage({ params }: PageProps) {
         <BuySteps />
       </div>
       <BuyCta event={event} placement="detalle_barra" className="!h-[58px]" />
-      <VipWhatsappCta href={vipUrl} eventSlug={event.slug} className="!border-white/30" />
+      {vipTicketsUrl ? (
+        <VipTicketsCta href={vipTicketsUrl} event={event} className="!border-white/30" />
+      ) : (
+        <VipWhatsappCta href={vipUrl} eventSlug={event.slug} className="!border-white/30" />
+      )}
     </>
   );
 
